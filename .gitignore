@@ -49,3 +49,16 @@ desktop.ini
 android/tvapp.apk
 release/tvapp.exe
 pc/tvapp.ico
+
+# fire tv build intermediates (the APK ships from release/)
+firetv/classes/
+firetv/classes.jar
+firetv/dexout/
+firetv/res.zip
+firetv/app-unsigned.apk
+firetv/app-aligned.apk
+firetv/*.idsig
+firetv/debug.keystore
+firetv/tvds-firetv.apk
+firetv/assets/hls.min.js
+firetv/assets/channels.json
