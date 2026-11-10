@@ -73,6 +73,12 @@ if ($LASTEXITCODE -ne 0) { throw 'jar failed' }
 if ($LASTEXITCODE -ne 0) { throw 'd8 failed' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open($unsigned, 'Update')
+# aapt2 on Windows stores asset subfolders as 'assets/logos\x.png'; Android only resolves forward slashes
+foreach ($e in @($zip.Entries | Where-Object { $_.FullName -like '*\*' })) {
+    $fixed = $zip.CreateEntry($e.FullName.Replace('\', '/'), [System.IO.Compression.CompressionLevel]::NoCompression)
+    $src = $e.Open(); $dst = $fixed.Open(); $src.CopyTo($dst); $dst.Dispose(); $src.Dispose()
+    $e.Delete()
+}
 $old = $zip.GetEntry('classes.dex')
 if ($old) { $old.Delete() }
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $here 'dexout\classes.dex'), 'classes.dex') | Out-Null

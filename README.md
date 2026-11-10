@@ -42,6 +42,12 @@ It shows up in **Your Apps & Channels** with its own banner and is driven entire
 | Watching | ⏯ | pause; pressing it again resumes at the live edge |
 | Anywhere | BACK | close overlay → home → rail → exit |
 
+Channel logos are bundled in the APK (`firetv/assets/logos/`, sourced from the iptv-org
+database), so they load offline. `logos.json` also stores a brand colour for each channel,
+which drives the background glow behind the focused card, and a `light` flag that puts dark
+logos on a light tile. After changing the channel list, rerun `firetv/tools/match_logos.py`
+and then `fetch_logos.py`.
+
 Pressing Home stops the stream, and coming back re-tunes it. HEVC channels and channels with
 AC-3/MP2 audio (marked *needs VLC*) can't be decoded by hls.js. They show a prompt that hands the
 stream to VLC (install *VLC for Fire* from the Appstore).
