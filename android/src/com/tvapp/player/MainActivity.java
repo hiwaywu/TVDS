@@ -40,6 +40,15 @@ public class MainActivity extends Activity {
     private static final String TAG = "tvapp";
     private WebView web;
 
+    // The PC that runs server.py. `adb reverse tcp:8777 tcp:8777` makes the first entry work
+    // over the debug link; the second is plain LAN. Either gives the TV the full app (proxy,
+    // guide, tier filters); if neither answers, the bundled assets are used instead, which
+    // play the streams directly and show the catalogue without listings.
+    private static final String[] SERVERS = {
+            "http://127.0.0.1:8777",
+            "http://192.168.1.15:8777",
+    };
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +72,10 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
+        // The page (tv=1) sets <meta viewport width=1280>; wide viewport + overview mode make
+        // the WebView honour it and scale that 1280x720 layout to fill the 1080p/4K panel, so
+        // everything is 1.5x the PC size. (initialScale is not used: with it, fixed-position
+        // boxes laid out wider than the screen and the guide header ran off the right edge.)
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         if (Build.VERSION.SDK_INT >= 21) {
@@ -74,7 +87,9 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 view.evaluateJavascript(
-                        "(typeof Android) + '|' + (window.Android && Android.ping ? Android.ping() : 'no-ping')",
+                        "(typeof Android) + '|' + (window.Android && Android.ping ? Android.ping() : 'no-ping')"
+                        + " + '|w=' + window.innerWidth + 'x' + window.innerHeight"
+                        + " + '|dpr=' + window.devicePixelRatio",
                         value -> Log.i(TAG, "bridge=" + value));
             }
         });
@@ -92,15 +107,61 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFF0B0D10);
         web.addJavascriptInterface(new Bridge(this), "Android");
 
-        if (getIntent() != null && getIntent().hasExtra("test")) {
-            web.loadUrl("file:///android_asset/index.html?selftest=1");
-            return;
+        final String auto = getIntent() == null ? null : getIntent().getStringExtra("play");
+        final boolean selftest = getIntent() != null && getIntent().hasExtra("test");
+
+        // decide the base URL off the UI thread: a dead server must not freeze the launch
+        new Thread(() -> {
+            String base = selftest ? null : aliveServer();
+            runOnUiThread(() -> {
+                if (selftest) {
+                    web.loadUrl("file:///android_asset/index.html?selftest=1");
+                } else if (base != null) {
+                    Log.i(TAG, "using server " + base);
+                    // cb= defeats the WebView's HTTP cache after a rebuild; tv=1 switches the
+                    // page to the 1920x1080 surface + remote layout
+                    String url = base + "/?tv=1&cb=" + System.currentTimeMillis();
+                    if (auto != null && auto.length() > 0) {
+                        url += "&play=" + Uri.encode(auto);
+                    }
+                    web.loadUrl(url);
+                } else {
+                    Log.i(TAG, "no server reachable - bundled assets");
+                    String url = "file:///android_asset/index.html?tv=1";
+                    if (auto != null && auto.length() > 0) {
+                        url += "&play=" + Uri.encode(auto);
+                    }
+                    web.loadUrl(url);
+                }
+            });
+        }, "server-probe").start();
+    }
+
+    /** First server that answers /api/channels within ~1 s, or null. */
+    private String aliveServer() {
+        for (String base : SERVERS) {
+            java.net.HttpURLConnection c = null;
+            try {
+                java.net.URL u = new java.net.URL(base + "/api/channels");
+                c = (java.net.HttpURLConnection) u.openConnection();
+                c.setConnectTimeout(900);
+                c.setReadTimeout(1200);
+                c.setRequestMethod("GET");
+                if (c.getResponseCode() == 200) {
+                    return base;
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.disconnect();
+            }
         }
-        String auto = getIntent() == null ? null : getIntent().getStringExtra("play");
-        if (auto != null && auto.length() > 0) {
-            web.loadUrl("file:///android_asset/index.html?play=" + Uri.encode(auto));
-        } else {
-            web.loadUrl("file:///android_asset/index.html");
+        return null;
+    }
+
+    /** Forward a remote key to the page's navigation entry point. */
+    private void key(String name) {
+        if (web != null) {
+            web.evaluateJavascript("window.tvKey && window.tvKey('" + name + "')", null);
         }
     }
 
@@ -183,13 +244,41 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            web.evaluateJavascript("window.tvappBack ? window.tvappBack() : false", value -> {
-                if (!"true".equals(value)) finish();
-            });
-            return true;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BACK:
+                web.evaluateJavascript("window.tvappBack ? window.tvappBack() : false", value -> {
+                    if (!"true".equals(value)) finish();
+                });
+                return true;
+            // Fire TV remote: D-pad moves the guide selection, OK plays, BACK goes up a level
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                key("up");
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+                key("down");
+                return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                key("left");
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                key("right");
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                key("ok");
+                return true;
+            case KeyEvent.KEYCODE_MENU:
+                key("menu");           // toggles "HQ only" in the guide, opens the list in the player
+                return true;
+            default:
+                return super.onKeyDown(keyCode, event);
         }
-        return super.onKeyDown(keyCode, event);
     }
 
     @Override

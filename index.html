@@ -3,13 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Fire TV / Android TV shell (?tv=1): lay the page out 1280 CSS px wide and let the WebView
+  // scale it to the panel, so a 1080p TV shows everything 1.5x the PC size - 10-foot type
+  if (/[?&]tv=1/.test(location.search))
+    document.querySelector('meta[name=viewport]').setAttribute('content', 'width=1280, user-scalable=no');
+  // Fire TV Cube ships a Chrome 75 WebView: flexbox `gap` only arrived in Chrome 84, so mark
+  // the page and let the html.nogap rules below space the flex rows with margins instead
+  (function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+    d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+    document.documentElement.appendChild(d);
+    if (d.scrollHeight !== 1) document.documentElement.className += ' nogap';
+    d.parentNode.removeChild(d);
+  })();
+</script>
 <meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-512.png">
 <link rel="apple-touch-icon" href="/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>tvapp - live channels</title>
+<title>TV - live channels</title>
 <style>
   :root{
     --bg:#06090d; --panel:#0b1117; --panel2:#111922; --panel3:#18222d;
@@ -42,7 +58,7 @@
   .pill.bad{color:var(--bad);border-color:#4a1d1d;background:#1a0b0b}
 
   /* ============================================================ GUIDE (home) */
-  #guide{position:fixed;inset:0;display:flex;flex-direction:column;background:#080c11;z-index:10}
+  #guide{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:#080c11;z-index:10}
   body.mode-player #guide{display:none}
   #gHead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);
     background:linear-gradient(180deg,#0d141b,#0a0f14)}
@@ -67,7 +83,8 @@
   .ecell .glogo{width:30px;height:30px;flex:0 0 30px;border-radius:7px;background:#111a22;border:1px solid var(--line);
     color:var(--dim);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
   .ecell .n{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:158px}
-  .ecell .b{font-size:9.5px;color:var(--dim2)}
+  .ecell .b{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:158px}
   .ecell .play{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);
     color:var(--acc);font-size:9px;letter-spacing:.5px}
   .erow[data-i] .ecell{position:sticky;left:0}
@@ -91,12 +108,15 @@
   .nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);opacity:.9;z-index:2;
     box-shadow:0 0 12px rgba(76,194,255,.55);pointer-events:none}
   .nowline:before{content:"";position:absolute;top:0;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
-  .erow.dead{opacity:.38}
-  .erow.dead .n{text-decoration:line-through;text-decoration-color:#6b2b2b}
+  .erow.dead{opacity:.38}  .erow.dead .n{text-decoration:line-through;text-decoration-color:#6b2b2b}
   .erow.dead .b{color:var(--bad)}
   .erow.cur{background:#0e1a24}
   .erow[data-i]{cursor:pointer}
   .erow[data-i]:hover{background:#0f1c26}
+  .erow[data-i].sel{background:#13293a;box-shadow:inset 0 0 0 1px #2f6f93}
+  .erow[data-i].sel .ecell{background:#122536}
+  .erow[data-i].sel .glogo{color:var(--acc);border-color:#2c4a5e}
+  .erow[data-i].sel .play{display:block}
   .erow[data-i]:hover .ecell{background:#111e28}
   .erow[data-i]:hover .ecell .glogo{color:var(--acc);border-color:#2c4a5e}
   .ecell{box-shadow:10px 0 14px -10px rgba(0,0,0,.85)}
@@ -104,6 +124,51 @@
   #hideDead.on{color:var(--ok);border-color:#22422f;background:#0d1a13}
   .qgroup{padding:12px 10px 5px;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;
     color:var(--dim2);font-weight:800}
+  /* quality/speed tier dot: green = 1080p and fast, blue = ok, amber = low, red = offline */
+  .ecell .tier{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--dim2);margin-right:-3px}
+  .ecell .tier.hq{background:var(--ok);box-shadow:0 0 9px rgba(61,220,132,.55)}
+  .ecell .tier.ok{background:#5a8fb0}
+  .ecell .tier.low{background:var(--warn)}
+  .ecell .tier.dead{background:var(--bad)}
+  #hqOnly.on{color:var(--ok);border-color:#22422f;background:#0d1a13}
+  /* ---- old WebViews without flexbox gap (Chrome < 84, e.g. Fire TV Cube): same spacing via margins */
+  html.nogap #gHead>*+*,html.nogap .ecell>*+*,html.nogap .pctl>*+*,html.nogap .pinfo>*+*,
+  html.nogap .qhead>*+*,html.nogap .qrow>*+*{margin-left:10px}
+  html.nogap #gHead .brand>*+*{margin-left:9px}
+  html.nogap #addbar>*+*{margin-left:8px}
+  html.nogap #meta>*+*,html.nogap #pBtns>*+*{margin-left:7px}
+  html.nogap #syncPop .sh>*+*,html.nogap #syncPop .sb>*+*,html.nogap #dvrPop .sb>*+*{margin-left:6px}
+  html.nogap #overlay>*+*{margin-top:12px}
+  html.nogap #gHead .brand{margin-right:6px}
+  html.nogap #pBtns{margin-left:auto}
+  /* ---- TV (Fire TV / Android TV). The shell loads the page with ?tv=1 and forwards the
+     remote to window.tvKey(). One CSS pixel is one device pixel on the TV's layout
+     viewport, so the dimensions below are sized for a 10-foot view and the remote
+     selection is the loudest thing on screen. */
+  body.tv{--chw:230px;font-size:15px}
+  body.tv #gHead{padding:14px 22px}
+  body.tv #gHead .brand b{font-size:18px}
+  body.tv #count,body.tv #gInfo{font-size:13px}
+  body.tv button{font-size:13.5px;padding:9px 14px}
+  body.tv #gHead input{width:300px;flex:0 1 300px;font-size:14px}
+  body.tv .erow{height:58px}
+  body.tv .erow.grp{height:32px}
+  body.tv .erow.grp .ecell{font-size:10.5px}
+  body.tv .ecell .n{font-size:13.5px;max-width:170px}
+  body.tv .ecell .b{font-size:11px;max-width:170px}
+  body.tv .ecell .glogo{width:32px;height:32px;flex:0 0 32px}
+  body.tv .ehead{height:36px}
+  body.tv .ehead .ecell{font-size:12px}
+  body.tv .eblock .t{font-size:12.5px}
+  body.tv .eblock .s{font-size:11px}
+  body.tv .etick{font-size:11.5px;padding-top:9px}
+  body.tv #pBottom{padding:20px 22px 18px}
+  body.tv .pinfo b{font-size:19px}
+  body.tv #nowProg{font-size:15px}
+  body.tv .pill{font-size:12.5px;padding:5px 9px}
+  body.tv .erow[data-i].sel .play,body.tv .erow[data-i]:hover .ecell .play{display:none}   /* the highlight says it */
+  body.tv .erow[data-i].sel{background:#16324a;box-shadow:inset 0 0 0 2px #4cc2ff}
+  body.tv .erow[data-i].sel .ecell{background:#14304a}
   /* per-channel guide sync popover */
   #syncPop{position:absolute;right:18px;bottom:64px;z-index:6;display:none;width:290px;
     background:rgba(10,15,21,.98);border:1px solid var(--line2);border-radius:12px;padding:12px;
@@ -129,7 +194,7 @@
   #pRec.on{color:#ff5d5d;border-color:#5a2020;background:#1c0d0d}
 
   /* ============================================================ PLAYER */
-  #stage{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  #stage{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;
     background:#000;z-index:20}
   body.mode-player #stage{display:flex}
   video{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain !important;
@@ -164,7 +229,7 @@
   #ccBtn.on{color:var(--ok);border-color:#22422f;background:#0d1a13}
   #ccBtn:disabled{opacity:.35;cursor:default}
   #pSmooth.on{color:var(--acc);border-color:#1f4a63;background:#0b1a24}
-  #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+  #overlay{position:absolute;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     gap:12px;background:rgba(4,6,9,.9);text-align:center;padding:24px;z-index:4}
   #overlay.show{display:flex}
   #overlay h2{margin:0;font-size:18px}
@@ -196,9 +261,10 @@
 <!-- ======================================================== TV GUIDE (home) -->
 <div id="guide">
   <div id="gHead">
-    <div class="brand"><span class="dot"></span><b>tvapp</b><span id="count"></span></div>
+    <div class="brand"><span class="dot"></span><b>TV</b><span id="count"></span></div>
     <input id="q" type="search" placeholder="filter channels…" autocomplete="off">
     <button id="checkAll" title="probe every channel now (takes ~20 s)">Check</button>
+    <button id="hqOnly" title="only channels that are 1080p, high bitrate and fast (H)">HQ only</button>
     <button id="hideDead" title="hide channels that failed the last check">Hide offline</button>
     <button id="addBtn" title="add a stream URL">+</button>
     <span class="sp"></span>
@@ -289,10 +355,40 @@ try { custom = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { cust
 
 let COLLAPSED = new Set(JSON.parse(localStorage.getItem('tvapp.collapsed') || '[]'));
 
+// The page runs in three places: the local server (proxy + guide), the Android/Fire TV
+// APK from file:///android_asset (no server at all) and, when the PC server is reachable
+// from the TV, that same server. NO_SERVER means "there is no /api and no /proxy here",
+// so the catalogue comes from the bundled channels.json and streams are played directly.
+const NO_SERVER = location.protocol === 'file:';
+
+function loadChannels(){
+  return fetch('/api/channels', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('no api')))
+    .catch(() => new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();           // file:// cannot fetch a sibling file
+      x.open('GET', 'channels.json', true);
+      x.onload = () => { try { resolve(JSON.parse(x.responseText)); } catch (e) { reject(e); } };
+      x.onerror = () => reject(new Error('no channels.json'));
+      x.send();
+    }))
+    .catch(() => ({ groups: [] }));
+}
+
+function streamUrl(ch){
+  const q = encodeURIComponent(ch.url) + (ch.referer ? '&r=' + encodeURIComponent(ch.referer) : '');
+  return NO_SERVER ? ch.url : '/proxy?u=' + q;
+}
+
 async function boot(){
-  const r = await fetch('/api/channels');
-  DATA = await r.json();
+  // Fire TV / Android TV: the shell loads the page with ?tv=1 and forwards the remote to
+  // window.tvKey(), so the type and rows can grow for a 10-foot view
+  if (window.Android || new URLSearchParams(location.search).has('tv')) document.body.classList.add('tv');
+  DATA = await loadChannels();
   history.replaceState({ v: 'guide' }, '', '#guide');   // the guide is the root view
+  if (NO_SERVER){
+    // no proxy, no guide service, no file picker: hide the buttons that need them
+    ['#vlc', '#checkAll', '#pSync'].forEach(s => { const el = $(s); if (el) el.style.display = 'none'; });
+  }
   rebuild();
   loadGuide();
   $('#v').classList.add('idle');
@@ -310,7 +406,10 @@ async function boot(){
 function visibleGroups(){
   const q = ($('#q').value || '').toLowerCase().trim();
   const hideDead = localStorage.getItem('tvapp.hidedead') === '1';
-  const keep = c => (!q || c.name.toLowerCase().includes(q)) && !(hideDead && c.status === 'dead');
+  const hqOnly = localStorage.getItem('tvapp.hqonly') === '1';
+  const keep = c => (!q || c.name.toLowerCase().includes(q))
+                 && !(hideDead && c.status === 'dead')
+                 && (!hqOnly || c.tier === 'hq');
   const out = DATA.groups.map(g => ({ name: g.name, chans: g.channels.filter(keep) })).filter(g => g.chans.length);
   if (custom.length){
     const cs = custom.filter(keep);
@@ -451,8 +550,18 @@ function fmtTime(ts){
   catch (e) { return ''; }
 }
 
-const EPG_WIN_MIN = 240;        // 4 hours on screen
-const EPG_PX_PER_MIN = 5;       // 1 h = 300 px
+const EPG_WIN_MIN = 240;        // 4 hours of listings
+let EPG_PX_PER_MIN = 5;         // 1 h = 300 px (on a TV it is recomputed to fill the screen)
+
+// TV: fit ~3 hours across whatever width the page gets, so the grid reaches the right edge
+// instead of leaving a dead strip, and the rest of the 4-hour window is a D-pad scroll away
+function isTV(){ return document.body.classList.contains('tv'); }
+
+function fitGuide(){
+  if (!isTV()) return;
+  const chw = parseFloat(getComputedStyle(document.body).getPropertyValue('--chw')) || 230;
+  EPG_PX_PER_MIN = Math.max(4, (window.innerWidth - chw - 12) / 180);
+}
 
 function epgStart(){
   const now = Math.floor(Date.now() / 1000);
@@ -460,10 +569,45 @@ function epgStart(){
 }
 
 function escHtml(s){
-  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// ---- what the channel cell says under the name: picture, bitrate, start time.
+// The old line printed the guide's internal source id ("us · WABC-DT"), which is why the
+// grid read like a debug dump. This describes the channel itself and keeps the matching
+// detail in the tooltip.
+function chanSub(c){
+  if (c.status === 'dead') return 'offline — press Check';
+  const bits = [];
+  if (c.height) bits.push(c.height + 'p');
+  else if (c.badge && c.badge !== 'live') bits.push(c.badge);
+  if (c.measured_mbps) bits.push((+c.measured_mbps).toFixed(1) + ' Mbps');
+  else if (c.quality && /\d/.test(c.quality)) bits.push(c.quality.split(' ').slice(-2).join(' '));
+  if (c.load_ms) bits.push((c.load_ms / 1000).toFixed(1) + ' s start');
+  if (c.audio && c.audio !== 'AAC') bits.push(c.audio + (c.play === 'vlc' ? ' · VLC' : ''));
+  return bits.join(' · ') || (c.note || 'live');
+}
+
+function chanTip(c, e){
+  const lines = [c.name];
+  if (c.tier) lines.push('tier: ' + c.tier.toUpperCase());
+  if (c.note) lines.push(c.note);
+  if (c.load_ms) lines.push('start: ' + c.load_ms + ' ms');
+  if (e) lines.push('listings: ' + (e.src || '') + ' · ' + (e.matched || ''));
+  else lines.push('listings: none');
+  return lines.join('\n');
+}
+
+function tierClass(c){
+  return 'tier ' + (c.status === 'dead' ? 'dead' : (c.tier || 'ok'));
 }
 
 async function loadGuide(){
+  if (NO_SERVER){                     // no guide service next to the assets: say so once
+    GUIDE = GUIDE || {};
+    renderGuide();
+    return;
+  }
   try {
     const r = await fetch('/api/epg?full=1', { cache: 'no-store' });
     const j = await r.json();
@@ -516,6 +660,7 @@ function renderGuide(groups){
   const gs = groups || visibleGroups();
   if (!GUIDE){ box.innerHTML = '<div class="erow grp"><div class="ecell">loading listings…</div></div>'; return; }
 
+  fitGuide();
   const start = epgStart(), end = start + EPG_WIN_MIN * 60;
   const x = t => (t - start) / 60 * EPG_PX_PER_MIN;
   const trackW = EPG_WIN_MIN * EPG_PX_PER_MIN;
@@ -538,12 +683,8 @@ function renderGuide(groups){
       const e = GUIDE[c.name];
       const idx = FLAT.indexOf(c);
       const dead = c.status === 'dead';
-      const initial = ((c.name.replace(/[^A-Za-z0-9\u4e00-\u9fff]/g, '') || '?')[0] || '?').toUpperCase();
-      const sub = dead ? 'offline'
-                : (c.play === 'vlc' ? 'VLC · ' + (c.play_note || '')
-                : (c.status === '?' ? 'unverified'
-                : (e ? e.src + ' · ' + e.matched
-                     : ((c.badge || '') + ' · ' + (c.note || '').split('|')[1].trim()))));
+      const initial = ((c.name.replace(/[^A-Za-z0-9]/g, '') || '?')[0] || '?').toUpperCase();
+      const sub = chanSub(c);
       let blocks = '';
       if (e && e.progs && !dead){
         e.progs.forEach(p => {
@@ -553,19 +694,21 @@ function renderGuide(groups){
           const left = x(a) + (clipped ? 0 : 1);
           const width = Math.max(26, (b - a) / 60 * EPG_PX_PER_MIN - 2);
           const cls = (p[0] <= now && now < p[1]) ? 'eblock now' : 'eblock';
-          blocks += '<div class="' + cls + (clipped ? ' clip' : '') + '" style="left:' + left + 'px;width:' + width + 'px" data-i="' + idx + '">' +
-                    '<div class="t">' + (clipped ? '‹ ' : '') + escHtml(p[2]) + '</div>' +
+          blocks += '<div class="' + cls + (clipped ? ' clip' : '') + '" style="left:' + left + 'px;width:' + width + 'px"' +
+                    ' data-i="' + idx + '" title="' + escHtml(fmtTime(p[0]) + ' – ' + fmtTime(p[1]) + '  ' + (p[2] || '')) + '">' +
+                    '<div class="t">' + (clipped ? '‹ ' : '') + escHtml(p[2] || 'no title') + '</div>' +
                     '<div class="s">' + fmtTime(p[0]) + ' – ' + fmtTime(p[1]) + '</div></div>';
         });
       }
-      html += '<div class="erow' + (dead ? ' dead' : '') + '" data-i="' + idx + '">' +
-              '<div class="ecell"><div class="glogo">' + initial + '</div>' +
+      html += '<div class="erow' + (dead ? ' dead' : '') + '" data-i="' + idx + '" title="' + escHtml(chanTip(c, e)) + '">' +
+              '<div class="ecell"><span class="' + tierClass(c) + '"></span>' +
+              '<div class="glogo">' + initial + '</div>' +
               '<div><div class="n">' + escHtml(c.name) + '</div>' +
               '<div class="b">' + escHtml(sub) + '</div></div>' +
               '<span class="play">▶ play</span></div>' +
               '<div class="etrack" style="width:' + trackW + 'px">' +
               (dead ? '<div class="none">offline — press Check to re-test</div>'
-                    : (blocks || '<div class="none">no listings</div>')) + '</div></div>';
+                    : (blocks || '<div class="none">no guide listings</div>')) + '</div></div>';
     });
   });
 
@@ -586,15 +729,78 @@ function renderGuide(groups){
     el.onclick = () => { if (i >= 0) openPlayer(i); };
   });
   const offline = DATA.groups.reduce((n, g) => n + g.channels.filter(c => c.status === 'dead').length, 0);
+  const listed = FLAT.filter(c => GUIDE[c.name]).length;
+  const fast = FLAT.filter(c => c.tier === 'hq').length;
   $('#gInfo').textContent = new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) +
-                            ' · ' + Object.keys(GUIDE).length + ' with listings' +
+                            ' · ' + FLAT.length + ' ch · ' + fast + ' HQ' +
+                            ' · ' + listed + ' with listings' +
                             (offline ? ' · ' + offline + ' offline' : '');
 
   const sc = $('#gScroll');
-  if (sc && !sc.dataset.parked){ sc.scrollLeft = Math.max(0, x(now) - 150); sc.dataset.parked = '1'; }
+  // TV: the grid already starts one slot before now and spans ~3 h of screen, so park at the
+  // left edge - scrolling to "now" would cut off the titles of the shows on air
+  if (sc && !sc.dataset.parked){ sc.scrollLeft = isTV() ? 0 : Math.max(0, x(now) - 150); sc.dataset.parked = '1'; }
+  paintSel();
 }
 
 let VIEW = 'guide', hideTimer = null;
+
+// ---------------------------------------------------------------- remote / keyboard nav
+// A Fire TV has no mouse: the D-pad arrives as key events and MainActivity forwards them to
+// window.tvKey(). The guide therefore keeps a visible selection, so a remote can move
+// between channels and press OK, and BACK goes one level up instead of quitting the app.
+let SEL = 0;
+
+function selIndex(i){
+  if (!FLAT.length) return -1;
+  SEL = Math.max(0, Math.min(FLAT.length - 1, i));
+  return SEL;
+}
+
+function paintSel(scroll){
+  document.querySelectorAll('.erow.sel').forEach(el => el.classList.remove('sel'));
+  if (VIEW !== 'guide' || SEL < 0 || !FLAT.length) return;
+  const row = document.querySelector('.erow[data-i="' + SEL + '"]');
+  if (!row) return;
+  row.classList.add('sel');
+  if (scroll === false) return;
+  const sc = $('#gScroll');
+  const box = sc.getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  const head = 34;                                  // sticky time ruler
+  if (r.top < box.top + head) sc.scrollTop += r.top - box.top - head;
+  else if (r.bottom > box.bottom) sc.scrollTop += r.bottom - box.bottom;
+}
+
+window.tvKey = function(k){
+  if (VIEW === 'player'){
+    const v = $('#v');
+    if (k === 'ok'){
+      if (v.paused) v.play().catch(() => {}); else v.pause();
+      showCtl(); return true;
+    }
+    if (k === 'up'){ stepChannel(-1); return true; }
+    if (k === 'down'){ stepChannel(1); return true; }
+    if (k === 'left'){ if (hls){ try { hls.startLoad(-30); } catch (e){} } showCtl(); return true; }
+    if (k === 'right'){ if (hls){ try { hls.startLoad(); } catch (e){} } showCtl(); return true; }
+    if (k === 'menu'){ $('#pList').click(); return true; }
+    return false;
+  }
+  if (k === 'up'){ selIndex(SEL - 1); paintSel(); return true; }
+  if (k === 'down'){ selIndex(SEL + 1); paintSel(); return true; }
+  if (k === 'left'){ $('#gScroll').scrollLeft = Math.max(0, $('#gScroll').scrollLeft - 30 * EPG_PX_PER_MIN); return true; }
+  if (k === 'right'){ $('#gScroll').scrollLeft += 30 * EPG_PX_PER_MIN; return true; }
+  if (k === 'ok'){ if (SEL >= 0 && FLAT[SEL]) openPlayer(SEL); return true; }
+  if (k === 'menu'){ $('#hqOnly').click(); return true; }
+  return false;
+};
+
+// BACK: return to the guide first, only let the activity finish from the guide itself
+window.tvappBack = function(){
+  if (VIEW === 'player'){ back(); return true; }
+  if ($('#qdrawer').classList.contains('show')){ $('#qdrawer').classList.remove('show'); return true; }
+  return false;
+};
 
 function openPlayer(i, push){
   if (i < 0 || i >= FLAT.length) return;
@@ -772,7 +978,7 @@ $('#gNow').onclick = () => {
   const sc = $('#gScroll');
   if (!sc) return;
   const start = epgStart();
-  sc.scrollLeft = Math.max(0, (Date.now() / 1000 - start) / 60 * EPG_PX_PER_MIN - 150);
+  sc.scrollLeft = isTV() ? 0 : Math.max(0, (Date.now() / 1000 - start) / 60 * EPG_PX_PER_MIN - 150);
 };
 
 async function play(i){
@@ -799,7 +1005,7 @@ async function play(i){
   }
   const src = useRec
     ? '/rec/live?u=' + encodeURIComponent(ch.url) + (ch.referer ? '&r=' + encodeURIComponent(ch.referer) : '')
-    : '/proxy?u=' + encodeURIComponent(ch.url) + (ch.referer ? '&r=' + encodeURIComponent(ch.referer) : '');
+    : streamUrl(ch);
   const v = $('#v');
   hideOverlay();
   if (hls){ hls.destroy(); hls = null; }
@@ -1007,6 +1213,19 @@ $('#hideDead').onclick = () => {
   $('#hideDead').classList.toggle('on', !on);
   rebuild();
 };
+// HQ only: keep the grid on the stations that measured 1080p, high bitrate and a fast
+// start (tier "hq" in channels.json). The tier dot on every row shows where a channel
+// stands even when the filter is off.
+(function initHqOnly(){
+  const on = localStorage.getItem('tvapp.hqonly') === '1';
+  $('#hqOnly').classList.toggle('on', on);
+})();
+$('#hqOnly').onclick = () => {
+  const on = localStorage.getItem('tvapp.hqonly') === '1';
+  localStorage.setItem('tvapp.hqonly', on ? '0' : '1');
+  $('#hqOnly').classList.toggle('on', !on);
+  rebuild();
+};
 $('#addBtn').onclick = () => $('#addbar').classList.toggle('show');
 $('#addGo').onclick = () => {
   const u = $('#addUrl').value.trim(); if (!u) return;
@@ -1048,11 +1267,15 @@ addEventListener('keydown', e => {
   if (k === 'Escape' || k === 'Backspace'){ e.preventDefault(); back(); return; }
   if (k === 'g'){ VIEW === 'player' ? back() : null; return; }
   if (k === 'l' && VIEW === 'player'){ $('#pList').click(); return; }
-  if (k === 'ArrowDown' && VIEW === 'player'){ e.preventDefault(); stepChannel(1); return; }
-  if (k === 'ArrowUp' && VIEW === 'player'){ e.preventDefault(); stepChannel(-1); return; }
+  if (k === 'ArrowDown'){ e.preventDefault(); window.tvKey('down'); return; }
+  if (k === 'ArrowUp'){ e.preventDefault(); window.tvKey('up'); return; }
+  if (k === 'ArrowLeft'){ window.tvKey('left'); return; }
+  if (k === 'ArrowRight'){ window.tvKey('right'); return; }
+  if (k === 'Enter'){ window.tvKey('ok'); return; }
   if (k === 'f'){ $('#fs').click(); return; }
   if (k === 'm'){ $('#v').muted = !$('#v').muted; return; }
   if (k === 'c'){ $('#ccBtn').click(); return; }
+  if (k === 'h'){ $('#hqOnly').click(); return; }
   if (k === 'a'){ $('#qmode').click(); return; }
   if (k === 'r' && CUR >= 0) play(CUR);
 });

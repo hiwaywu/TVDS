@@ -695,11 +695,14 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8777)
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="127.0.0.1 (default) or 0.0.0.0 to let a TV on the LAN use this "
+                         "server - the proxy and the guide live here")
     ap.add_argument("--open", action="store_true")
     args = ap.parse_args()
 
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        srv = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as exc:
         print(f"port {args.port} unavailable: {exc}", file=sys.stderr)
         sys.exit(1)

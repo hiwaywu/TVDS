@@ -4,13 +4,25 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
 
-$sdk = 'C:\Android\Sdk'
-$bt  = Join-Path $sdk 'build-tools\36.0.0'      # 34.0.0's d8 crashes on JDK 21
-$jar = Join-Path $sdk 'platforms\android-35\android.jar'
-$jdk = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
+$sdk = $env:ANDROID_HOME
+if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
+if (-not $sdk -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk")) { $sdk = "$env:LOCALAPPDATA\Android\Sdk" }
+if (-not $sdk -and (Test-Path 'C:\Android\Sdk')) { $sdk = 'C:\Android\Sdk' }
+if (-not $sdk) { throw 'Android SDK not found: set ANDROID_HOME or install it in %LOCALAPPDATA%\Android\Sdk' }
+
+# newest installed build-tools (34.0.0's d8 crashes on JDK 21, so 36+ is preferred)
+$btRoot = Join-Path $sdk 'build-tools'
+$btName = Get-ChildItem $btRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
+$bt  = Join-Path $btRoot $btName
+$jar = Get-ChildItem (Join-Path $sdk 'platforms') -Directory | Sort-Object Name -Descending |
+       ForEach-Object { Join-Path $_.FullName 'android.jar' } | Where-Object { Test-Path $_ } |
+       Select-Object -First 1
+$jdk = $env:JAVA_HOME
+if (-not $jdk) { $jdk = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot' }
 $javac   = Join-Path $jdk 'bin\javac.exe'
 $keytool = Join-Path $jdk 'bin\keytool.exe'
 $jarTool = Join-Path $jdk 'bin\jar.exe'
+Write-Host "sdk=$sdk build-tools=$btName"
 
 foreach ($p in @($bt, $jar, $javac)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
 
@@ -32,10 +44,15 @@ Write-Host "[2/7] keystore ready"
 # 3. resources + manifest -> unsigned apk
 $unsigned = Join-Path $here 'app-unsigned.apk'
 if (Test-Path $unsigned) { Remove-Item $unsigned -Force }
+# res/ holds the launcher icon and the 320x180 banner the Fire TV home row shows
+$resZip = Join-Path $here 'res-compiled.zip'
+if (Test-Path $resZip) { Remove-Item $resZip -Force }
+& (Join-Path $bt 'aapt2.exe') compile --dir 'res' -o $resZip
+if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
+# version code/name come from AndroidManifest.xml
 & (Join-Path $bt 'aapt2.exe') link -o $unsigned -I $jar `
-    --manifest 'AndroidManifest.xml' -A 'assets' `
-    --min-sdk-version 21 --target-sdk-version 34 `
-    --version-code 2 --version-name '1.1'
+    --manifest 'AndroidManifest.xml' -A 'assets' -R $resZip --auto-add-overlay `
+    --min-sdk-version 21 --target-sdk-version 34
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 Write-Host "[3/7] resources linked"
 
