@@ -78,6 +78,6 @@ public class Bridge {
 
     @JavascriptInterface
     public String version() {
-        return "firetv 1.0";
+        return "firetv 1.1";
     }
 }

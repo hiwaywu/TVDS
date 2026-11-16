@@ -14,8 +14,8 @@ $adb = Join-Path $sdk 'platform-tools\adb.exe'
 $javac   = Join-Path $jdk 'bin\javac.exe'
 $keytool = Join-Path $jdk 'bin\keytool.exe'
 $jarTool = Join-Path $jdk 'bin\jar.exe'
-$versionCode = 1
-$versionName = '1.0'
+$versionCode = 2
+$versionName = '1.1'
 
 foreach ($p in @($bt, $jar, $javac)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
 
