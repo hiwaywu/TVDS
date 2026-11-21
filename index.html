@@ -283,6 +283,7 @@
 <script>
 const $ = s => document.querySelector(s);
 let DATA = { groups: [] }, FLAT = [], CUR = -1, hls = null, tries = 0, custom = [];
+let retryTimer = null, watchdog = null;
 
 const KEY = 'tvapp.custom.v1';
 try { custom = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { custom = []; }
@@ -775,6 +776,60 @@ $('#gNow').onclick = () => {
   sc.scrollLeft = Math.max(0, (Date.now() / 1000 - start) / 60 * EPG_PX_PER_MIN - 150);
 };
 
+// ------------------------------------------------------- self-healing playback
+// Public relays fail two ways, and only one of them raises an error: they refuse
+// the request, or they keep answering 200 while the playlist stops advancing (the
+// picture freezes and hls.js says nothing). The watchdog covers the second case;
+// scheduleRetry covers the first without ever giving up for good.
+const RETRY_MAX = 8;
+const STALL_MS = 12000;
+const STALL_MAX = 10;
+
+function clearTimers(){
+  clearTimeout(retryTimer); retryTimer = null;
+  clearInterval(watchdog);  watchdog = null;
+}
+
+function scheduleRetry(i, why){
+  if (i !== CUR) return;
+  clearTimeout(retryTimer);
+  tries++;
+  if (tries > RETRY_MAX){
+    $('#mLive').textContent = 'error';
+    overlay('Stream failed', (why || 'error') + ' — feed may be offline or geo-blocked. Try the next channel.');
+    return;
+  }
+  const wait = Math.min(20000, 2000 * Math.pow(2, tries - 1));
+  console.log('retry ' + tries + '/' + RETRY_MAX + ' in ' + wait + 'ms: ' + (why || ''));
+  overlay('Reconnecting…', 'attempt ' + tries + ' of ' + RETRY_MAX);
+  retryTimer = setTimeout(() => { if (i === CUR) play(i); }, wait);
+}
+
+function startWatchdog(i, h){
+  clearInterval(watchdog);
+  const v = $('#v');
+  let last = -1, advanced = Date.now(), stalls = 0;
+  watchdog = setInterval(() => {
+    if (hls !== h || i !== CUR) return;
+    if (v.paused) { advanced = Date.now(); return; }
+    if (v.currentTime !== last){
+      last = v.currentTime; advanced = Date.now(); stalls = 0;
+      if ($('#overlay').classList.contains('show') && $('#mLive').textContent === 'live') hideOverlay();
+      return;
+    }
+    if (Date.now() - advanced < STALL_MS) return;
+    stalls++; advanced = Date.now();
+    console.log('stall detected (' + stalls + '/' + STALL_MAX + ')');
+    if (stalls > STALL_MAX){
+      $('#mLive').textContent = 'error';
+      overlay('Stream stalled', 'The feed stopped advancing. Try the next channel.');
+      return;
+    }
+    try { h.startLoad(); } catch (e){}
+    if (stalls >= 3) play(i);
+  }, 2000);
+}
+
 async function play(i){
   const ch = FLAT[i]; if (!ch) return;
   CUR = i; tries = 0; markActive();
@@ -803,6 +858,7 @@ async function play(i){
   const v = $('#v');
   hideOverlay();
   if (hls){ hls.destroy(); hls = null; }
+  clearTimers();
   v.classList.remove('idle');
   v.removeAttribute('src'); v.load();
 
@@ -834,6 +890,11 @@ async function play(i){
     }, CFG));
     hls.loadSource(src);
     hls.attachMedia(v);
+    // a healthy reload means the source is answering again: reset the backoff
+    hls.on(Hls.Events.LEVEL_LOADED, () => { if (tries && CUR === i) tries = 0; });
+    hls.on(Hls.Events.FRAG_LOADED, () => { if (tries && CUR === i) tries = 0; });
+    hls.on(Hls.Events.FRAG_BUFFERED, () => { if (tries && CUR === i) tries = 0; });
+    startWatchdog(i, hls);
     DVRWIN = 0; paintDvr();
     if (Hls.Events.LEVEL_UPDATED){
       hls.on(Hls.Events.LEVEL_UPDATED, (ev, data) => {
@@ -898,9 +959,13 @@ async function play(i){
     hls.on(Hls.Events.ERROR, (_, d) => {
       console.log('HLSERR', d.details, 'fatal=' + d.fatal, d.reason || d.type || '');
       if (!d.fatal) { if (new URLSearchParams(location.search).has('dbg')) $('#nowNote').textContent = 'warn: ' + d.details; return; }
-      if (tries++ < 3){ setTimeout(() => play(CUR), 1200 * tries); return; }
-      $('#mLive').textContent = 'error';
-      overlay('Stream failed', d.details + ' - feed may be offline or geo-blocked. Try the next channel.');
+      // codec problems never recover: the picture will not decode on this browser
+      if (/codec|incompatible|bufferAdd|bufferAppend/i.test(d.details || '')){
+        $('#mLive').textContent = 'error';
+        overlay('Stream failed', d.details + ' — this feed cannot be decoded here. Try the next channel.');
+        return;
+      }
+      scheduleRetry(i, d.details);
     });
     if (new URLSearchParams(location.search).has('dbg')){
       setInterval(() => {

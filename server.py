@@ -379,6 +379,46 @@ _PREFETCH_Q = queue.Queue(maxsize=64)
 _PREFETCH_STARTED = False
 _PREFETCH_LOCK = threading.Lock()
 
+# ------------------------------------------------------------ negative cache
+# key -> (expiry_epoch, http_status). Only server-side refusals land here; a timeout
+# or reset is retried normally because it is usually transient.
+#
+# The TTL is deliberately short. The whole point is to make a dead playlist fail in
+# milliseconds instead of paying a connect timeout on every retry; holding the "no"
+# any longer than a player needs to back off would keep a source that just recovered
+# dead for the viewer.
+_FAIL = {}
+_FAIL_LOCK = threading.Lock()
+_FAIL_TTL = 8.0                      # how long a 4xx refusal is remembered
+
+
+def fail_get(key):
+    """Return (still_failing, status) for a URL that recently refused us."""
+    now = time.time()
+    with _FAIL_LOCK:
+        item = _FAIL.get(key)
+        if not item:
+            return False, 0
+        until, code = item
+        if until < now:
+            _FAIL.pop(key, None)
+            return False, 0
+        return True, code
+
+
+def fail_put(key, code):
+    """Remember a refusal so the next pull fails fast instead of waiting."""
+    if code not in (401, 403, 404, 410, 451):
+        return
+    with _FAIL_LOCK:
+        _FAIL[key] = (time.time() + _FAIL_TTL, code)
+        # keep the table from growing without bound on long sessions
+        if len(_FAIL) > 4096:
+            now = time.time()
+            for k in [k for k, v in _FAIL.items() if v[0] < now]:
+                _FAIL.pop(k, None)
+    STATS["refused"] = STATS.get("refused", 0) + 1
+
 
 def _prefetch_worker():
     """Long-lived worker: its keep-alive socket survives between segments."""
@@ -618,6 +658,16 @@ class Handler(BaseHTTPRequestHandler):
     def _proxy(self, target, referer):
         rng = self.headers.get("Range")
 
+        # A dead playlist must fail in milliseconds, not after a connect timeout.
+        # Public relays answer 403 "cached_negative" for minutes at a time; without
+        # this memo the player pays a full upstream round trip on every retry, which
+        # is the pause between "channel died" and "channel unavailable".
+        if not rng:
+            until, code = fail_get(target)
+            if until:
+                return self._send(code, f"upstream {code} (cached)", "text/plain",
+                                  {"X-Cache": "NEG"})
+
         # local hit: the prefetcher already pulled this segment
         if not rng:
             hit = cache_get(target)
@@ -628,6 +678,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             r = fetch(target, referer=referer, rng=rng)
         except urllib.error.HTTPError as exc:
+            fail_put(target, exc.code)
             return self._send(exc.code, f"upstream {exc.code}", "text/plain")
         except Exception as exc:
             return self._send(502, f"upstream error: {exc}", "text/plain")

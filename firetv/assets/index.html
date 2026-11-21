@@ -236,7 +236,9 @@ var S = {
   rows: [],                         // what the grid shows
   cur: null, zap: [], hls: null,
   last: null,                       // previous channel, for "last"
-  retry: 0, paused: false, resumeOnFront: false
+  retry: 0, paused: false, resumeOnFront: false,
+  retryTimer: null, watchdog: null,
+  stallNote: ''
 };
 var $ = function(s){ return document.querySelector(s); };
 var E = { home: $('#home'), grid: $('#grid'), rail: $('#railItems'), player: $('#player'), v: $('#v'),
@@ -585,6 +587,7 @@ function bestLevel(h){
 }
 
 function stopStream(){
+  clearTimers();
   if (S.hls){ S.hls.destroy(); S.hls = null; }
   var v = E.v; v.pause(); v.removeAttribute('src'); try { v.load(); } catch(e){}
 }
@@ -606,36 +609,150 @@ function tune(c, zap){
   startStream(c);
 }
 
+/* --- self-healing playback ------------------------------------------------
+   Public HLS relays fail in two different ways and only one of them raises an
+   error:
+     1. the request is refused (relay returns 403 "cached_negative"), and
+        hls.js goes fatal after its own retries;
+     2. the playlist keeps answering 200 but stops advancing - the picture
+        simply freezes and hls.js reports nothing at all.
+   (2) is why a channel could sit dead until you pressed Play. Both are handled
+   here: a stall watchdog catches (2), and every fatal network error schedules
+   a rebuild with exponential backoff that keeps going instead of giving up. */
+var RETRY_MAX = 8;                 // rebuild attempts before the error card
+var STALL_MS = 12000;              // no picture progress this long = stalled
+var STALL_MAX = 10;                // consecutive stalls before giving up
+
+function clearTimers(){
+  clearTimeout(S.retryTimer); S.retryTimer = null;
+  clearInterval(S.watchdog);  S.watchdog = null;
+}
+
+/* rebuild the whole stream: a negative-cached or rotated playlist needs a fresh
+   master fetch, so startLoad() alone is not enough */
+function rebuildStream(c){
+  if (!c || S.cur !== c) return;
+  stopStream();
+  startStream(c);
+}
+
+function scheduleRetry(c, why){
+  if (!c || S.cur !== c) return;
+  clearTimeout(S.retryTimer);
+  S.retry = (S.retry || 0) + 1;
+  if (S.retry > RETRY_MAX){
+    hide(E.spin);
+    failed(c, why);
+    return;
+  }
+  // 2s, 4s, 8s... capped at 20s: long enough for a negative cache to clear,
+  // short enough that a viewer barely notices
+  var wait = Math.min(20000, 2000 * Math.pow(2, S.retry - 1));
+  console.log('retry ' + S.retry + '/' + RETRY_MAX + ' in ' + wait + 'ms: ' + (why || ''));
+  show(E.spin);
+  S.retryTimer = setTimeout(function(){ rebuildStream(c); }, wait);
+}
+
+function startWatchdog(c, h){
+  clearInterval(S.watchdog);
+  var lastTime = -1, lastAdvance = Date.now(), stalls = 0;
+  S.watchdog = setInterval(function(){
+    if (S.hls !== h || S.cur !== c) return;
+    var v = E.v;
+    if (v.paused || S.paused) { lastAdvance = Date.now(); return; }   // user pause is not a stall
+    var t = v.currentTime;
+    if (t !== lastTime){
+      lastTime = t;
+      lastAdvance = Date.now();
+      stalls = 0;
+      S.retry = 0;                       // picture is moving again: full backoff reset
+      return;
+    }
+    if (Date.now() - lastAdvance < STALL_MS) return;
+    // picture has not moved at all: the playlist is probably frozen
+    stalls++;
+    lastAdvance = Date.now();
+    console.log('stall detected (' + stalls + '/' + STALL_MAX + ')');
+    if (stalls > STALL_MAX){ hide(E.spin); failed(c, 'stream stalled'); return; }
+    // reload in place first; if that does not help the next stall rebuilds
+    try { h.startLoad(); } catch (e){}
+    if (stalls >= 3) rebuildStream(c);
+  }, 2000);
+}
+
 function startStream(c){
   var v = E.v, url = c.url;
+  clearTimers();
   if (window.Hls && Hls.isSupported()){
     var h = new Hls({
       lowLatencyMode: true, maxBufferLength: 10, backBufferLength: 6,
       liveSyncDurationCount: 2, liveMaxLatencyDurationCount: 4, maxLiveSyncPlaybackRate: 1.3,
       capLevelToPlayerSize: false, defaultAudioCodec: 'mp4a.40.2',
-      manifestLoadingTimeOut: 15000, fragLoadingMaxRetry: 6
+      manifestLoadingTimeOut: 15000, fragLoadingMaxRetry: 6,
+      // take the newest fragments when we attach, so a recovered stream resumes
+      // at the live edge instead of replaying a stale buffer
+      manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 6, fragLoadingMaxRetryTimeout: 12000
     });
     S.hls = h;
     h.loadSource(url);
     h.attachMedia(v);
     h.on(Hls.Events.MANIFEST_PARSED, function(){
       if (S.hls !== h) return;
+      // Several US feeds ship a Spanish track marked DEFAULT (FX on this provider
+      // does). Prefer a browser-decodable English rendition over the server default,
+      // otherwise the channel plays but the viewer hears the wrong language.
+      if (h.audioTracks && h.audioTracks.length > 1){
+        var pick = -1;
+        for (var i = 0; i < h.audioTracks.length; i++){
+          var t = h.audioTracks[i];
+          var label = ((t.name || '') + ' ' + (t.lang || '')).toLowerCase();
+          if (/ac-?3|ec-?3/.test(label)) continue;              // undecodable here
+          if (/(^|\W)(eng|en)(\W|$)|english/.test(label)){ pick = i; break; }
+        }
+        if (pick < 0){
+          // no explicit English: take the first non-AC3 track rather than the default
+          for (var j = 0; j < h.audioTracks.length; j++){
+            if (!/ac-?3|ec-?3/.test(((h.audioTracks[j].name || '') + ' ' + (h.audioTracks[j].lang || '')).toLowerCase())){ pick = j; break; }
+          }
+        }
+        if (pick >= 0) h.audioTrack = pick;
+      }
       v.play().catch(function(){});
       applyQuality();
     });
+    // Any real payload from the source means it is serving us again, so clear the
+    // backoff. Reset on the *fragment* events too: LEVEL_LOADED is not enough,
+    // because a playlist can answer 200 while every segment is refused, and then
+    // the retry counter climbs to 8 and the channel parks on the error card even
+    // though it is playing.
+    h.on(Hls.Events.LEVEL_LOADED, function(){ if (S.hls === h) S.retry = 0; });
+    h.on(Hls.Events.FRAG_LOADED, function(){ if (S.hls === h) S.retry = 0; });
+    h.on(Hls.Events.FRAG_BUFFERED, function(){ if (S.hls === h) S.retry = 0; });
     h.on(Hls.Events.LEVEL_SWITCHED, function(){ if (S.qual === 'max' && S.hls === h && h.currentLevel !== bestLevel(h)) h.currentLevel = bestLevel(h); paintHud(); });
     h.on(Hls.Events.ERROR, function(_, d){
-      if (S.hls !== h || !d.fatal) return;
-      if (d.type === Hls.ErrorTypes.MEDIA_ERROR && S.retry < 1 && !/codec|incompatible|bufferAdd/i.test(d.details)){
-        S.retry++; h.recoverMediaError(); return;
+      if (S.hls !== h) return;
+      if (!d.fatal) return;                 // hls.js already retries non-fatal ones
+      // codec problems are not worth retrying: the picture will never decode
+      if (/codec|incompatible|bufferAdd|bufferAppend/i.test(d.details || '')){
+        hide(E.spin);
+        failed(c, d.details);
+        return;
       }
-      if (d.type === Hls.ErrorTypes.NETWORK_ERROR && S.retry < 2){
-        S.retry++; setTimeout(function(){ if (S.hls === h) h.startLoad(); }, 1500); return;
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR && S.retry < 1){
+        S.retry++;
+        h.recoverMediaError();
+        return;
       }
-      hide(E.spin);
-      failed(c, d.details);
+      scheduleRetry(c, d.details);
     });
+    startWatchdog(c, h);
   } else if (v.canPlayType('application/vnd.apple.mpegurl')){
+    var errs = 0;
+    v.addEventListener('error', function nativeErr(){
+      if (S.cur !== c) { v.removeEventListener('error', nativeErr); return; }
+      if (errs++ < RETRY_MAX) scheduleRetry(c, 'native error');
+      else { v.removeEventListener('error', nativeErr); failed(c, 'native error'); }
+    });
     v.src = url; v.play().catch(function(){});
   } else {
     failed(c, 'HLS not supported by this WebView');
@@ -657,8 +774,15 @@ function failed(c, why){
 }
 function msg(t, b, k){ $('#msgT').textContent = t; $('#msgB').innerHTML = esc(b); $('#msgK').innerHTML = k; show(E.msg); hide(E.info); E.info.classList.remove('on'); }
 
-E.v.addEventListener('playing', function(){ hide(E.spin); hide(E.msg); paintHud();
-  console.log('playing ' + (S.cur ? S.cur.no + ' ' + S.cur.name : '') + ' ' + E.v.videoWidth + 'x' + E.v.videoHeight); });
+E.v.addEventListener('playing', function(){
+  // Real playback is the only reliable proof the source recovered: clear the
+  // backoff here too, otherwise a channel that plays but drops a segment keeps
+  // counting up to 8 and parks on the error card while it is actually fine.
+  S.retry = 0;
+  clearTimeout(S.retryTimer); S.retryTimer = null;
+  hide(E.spin); hide(E.msg); paintHud();
+  console.log('playing ' + (S.cur ? S.cur.no + ' ' + S.cur.name : '') + ' ' + E.v.videoWidth + 'x' + E.v.videoHeight);
+});
 E.v.addEventListener('waiting', function(){ if (!S.paused) show(E.spin); });
 
 function closePlayer(){
