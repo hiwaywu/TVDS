@@ -1,0 +1,613 @@
+{
+"TVB Jade": {
+"f": "logos/tvb-jade.png",
+"light": false,
+"c": "74,181,70"
+},
+"TVB Pearl": {
+"f": "logos/tvb-pearl.png",
+"light": true,
+"c": "77,184,70"
+},
+"ViuTV": {
+"f": "logos/viutv.png",
+"light": false,
+"c": "10,129,243"
+},
+"HOY Info 78": {
+"f": "logos/hoy-info-78.png",
+"light": true,
+"c": "171,6,11"
+},
+"HOY TV 77": {
+"f": "logos/hoy-tv-77.png",
+"light": false,
+"c": "7,220,162"
+},
+"now News": {
+"f": "logos/now-news.png",
+"light": false,
+"c": "250,155,28"
+},
+"RTHK TV 31": {
+"f": "logos/rthk-tv-31.png",
+"light": false,
+"c": "185,55,33"
+},
+"RTHK TV 32": {
+"f": "logos/rthk-tv-32.png",
+"light": false,
+"c": "186,56,33"
+},
+"RTHK TV 33": {
+"f": "logos/rthk-tv-33.png",
+"light": false,
+"c": "186,56,33"
+},
+"TVB Jade North America": {
+"f": "logos/tvb-jade-north-america.png",
+"light": false,
+"c": "74,181,70"
+},
+"TVB News": {
+"f": "logos/tvb-news.png",
+"light": true,
+"c": "50,254,48"
+},
+"ViuTVsix": {
+"f": "logos/viutvsix.png",
+"light": false,
+"c": "10,129,244"
+},
+"ABC 7 WABC (New York)": {
+"f": "logos/abc-7-wabc-new-york.png",
+"light": true
+},
+"CBS 2 New York": {
+"f": "logos/cbs-2-new-york.png",
+"light": true
+},
+"AccuWeather NOW": {
+"f": "logos/accuweather-now.png",
+"light": false,
+"c": "221,79,38"
+},
+"American Heroes Channel": {
+"f": "logos/american-heroes-channel.png",
+"light": true,
+"c": "168,32,41"
+},
+"Bloomberg TV": {
+"f": "logos/bloomberg-tv.png",
+"light": false
+},
+"Bounce": {
+"f": "logos/bounce.png",
+"light": false,
+"c": "205,175,56"
+},
+"Bravo": {
+"f": "logos/bravo.png",
+"light": false
+},
+"Cheddar News": {
+"f": "logos/cheddar-news.png",
+"light": true,
+"c": "251,37,135"
+},
+"CMT": {
+"f": "logos/cmt.png",
+"light": true
+},
+"CNN": {
+"f": "logos/cnn.png",
+"light": true,
+"c": "218,25,33"
+},
+"CNN International": {
+"f": "logos/cnn-international.png",
+"light": true,
+"c": "238,27,34"
+},
+"Comet": {
+"f": "logos/comet.png",
+"light": false,
+"c": "238,101,0"
+},
+"Court TV": {
+"f": "logos/court-tv.png",
+"light": true,
+"c": "238,29,37"
+},
+"E!": {
+"f": "logos/e.png",
+"light": true
+},
+"Grit": {
+"f": "logos/grit.png",
+"light": false
+},
+"HBO 2": {
+"f": "logos/hbo-2.png",
+"light": true,
+"c": "0,114,189"
+},
+"HLN": {
+"f": "logos/hln.png",
+"light": false,
+"c": "67,142,205"
+},
+"IFC": {
+"f": "logos/ifc.png",
+"light": false
+},
+"MTV Live": {
+"f": "logos/mtv-live.png",
+"light": true
+},
+"PBS": {
+"f": "logos/pbs.png",
+"light": false,
+"c": "37,55,196"
+},
+"Revolt": {
+"f": "logos/revolt.png",
+"light": false,
+"c": "154,23,26"
+},
+"Showtime": {
+"f": "logos/showtime.png",
+"light": false
+},
+"Showtime Family Zone": {
+"f": "logos/showtime-family-zone.png",
+"light": false,
+"c": "242,28,36"
+},
+"Starz": {
+"f": "logos/starz.png",
+"light": true,
+"c": "0,102,119"
+},
+"Starz Comedy": {
+"f": "logos/starz-comedy.png",
+"light": true,
+"c": "0,102,121"
+},
+"SYFY": {
+"f": "logos/syfy.png",
+"light": true
+},
+"TBS": {
+"f": "logos/tbs.png",
+"light": false,
+"c": "242,145,111"
+},
+"USA Network": {
+"f": "logos/usa-network.png",
+"light": true,
+"c": "218,30,37"
+},
+"Comedy Central": {
+"f": "logos/comedy-central.png",
+"light": true,
+"c": "253,203,0"
+},
+"Freeform": {
+"f": "logos/freeform.png",
+"light": false,
+"c": "251,65,231"
+},
+"ION": {
+"f": "logos/ion.png",
+"light": false
+},
+"PBS Kids": {
+"f": "logos/pbs-kids.png",
+"light": false,
+"c": "37,55,197"
+},
+"Starz Cinema": {
+"f": "logos/starz-cinema.png",
+"light": true,
+"c": "0,102,121"
+},
+"Starz Kids & Family": {
+"f": "logos/starz-kids-family.png",
+"light": false
+},
+"The Weather Channel": {
+"f": "logos/the-weather-channel.png",
+"light": false,
+"c": "36,74,165"
+},
+"FX": {
+"f": "logos/fx.png",
+"light": true
+},
+"Nat Geo Wild": {
+"f": "logos/nat-geo-wild.png",
+"light": true,
+"c": "252,220,0"
+},
+"Nick Jr.": {
+"f": "logos/nick-jr.png",
+"light": false,
+"c": "252,105,0"
+},
+"Nickelodeon": {
+"f": "logos/nickelodeon.png",
+"light": false,
+"c": "252,106,0"
+},
+"Science Channel": {
+"f": "logos/science-channel.png",
+"light": false,
+"c": "250,172,35"
+},
+"Travel Channel": {
+"f": "logos/travel-channel.png",
+"light": false,
+"c": "230,189,40"
+},
+"CBS Sports Golazo Network": {
+"f": "logos/cbs-sports-golazo-network.png",
+"light": false,
+"c": "27,46,77"
+},
+"CBS Sports HQ": {
+"f": "logos/cbs-sports-hq.png",
+"light": false
+},
+"MLB Network": {
+"f": "logos/mlb-network.png",
+"light": false,
+"c": "186,0,28"
+},
+"NHL Network": {
+"f": "logos/nhl-network.png",
+"light": false
+},
+"Tennis Channel": {
+"f": "logos/tennis-channel.png",
+"light": false,
+"c": "36,117,81"
+},
+"ESPN": {
+"f": "logos/espn.png",
+"light": false,
+"c": "231,37,52"
+},
+"ESPN 2": {
+"f": "logos/espn-2.png",
+"light": true,
+"c": "207,0,0"
+},
+"ESPNU": {
+"f": "logos/espnu.png",
+"light": true,
+"c": "205,0,0"
+},
+"Fox Sports 1": {
+"f": "logos/fox-sports-1.png",
+"light": false,
+"c": "24,48,89"
+},
+"NBA TV": {
+"f": "logos/nba-tv.png",
+"light": false,
+"c": "217,24,48"
+},
+"NFL Network": {
+"f": "logos/nfl-network.png",
+"light": false,
+"c": "235,144,147"
+},
+"Golf Channel": {
+"f": "logos/golf-channel.png",
+"light": false,
+"c": "174,50,55"
+},
+"Al Jazeera English": {
+"f": "logos/al-jazeera-english.png",
+"light": false,
+"c": "217,164,14"
+},
+"Bloomberg Originals": {
+"f": "logos/bloomberg-originals.png",
+"light": false
+},
+"CGTN": {
+"f": "logos/cgtn.png",
+"light": false,
+"c": "242,143,2"
+},
+"Channel NewsAsia": {
+"f": "logos/channel-newsasia.png",
+"light": true,
+"c": "206,19,25"
+},
+"DW English": {
+"f": "logos/dw-english.png",
+"light": true,
+"c": "0,45,91"
+},
+"France 24 English": {
+"f": "logos/france-24-english.png",
+"light": false,
+"c": "2,167,231"
+},
+"NBC News NOW": {
+"f": "logos/nbc-news-now.png",
+"light": false,
+"c": "239,25,67"
+},
+"Euronews English": {
+"f": "logos/euronews-english.png",
+"light": true,
+"c": "0,56,103"
+},
+"NDTV 24x7": {
+"f": "logos/ndtv-24x7.png",
+"light": false,
+"c": "238,141,145"
+},
+"WION": {
+"f": "logos/wion.png",
+"light": false,
+"c": "254,218,47"
+},
+"Sky News": {
+"f": "logos/sky-news.png",
+"light": false,
+"c": "250,3,3"
+},
+"BBC Food": {
+"f": "logos/bbc-food.png",
+"light": false
+},
+"BBC Home & Garden": {
+"f": "logos/bbc-home-garden.png",
+"light": false
+},
+"BBC News": {
+"f": "logos/bbc-news.png",
+"light": true,
+"c": "239,0,0"
+},
+"TalkTV": {
+"f": "logos/talktv.png",
+"light": true,
+"c": "21,50,82"
+},
+"ITV1": {
+"f": "logos/itv1.png",
+"light": false,
+"c": "28,205,214"
+},
+"Sky News Weather": {
+"f": "logos/sky-news-weather.png",
+"light": false,
+"c": "202,30,36"
+},
+"CBeebies": {
+"f": "logos/cbeebies.png",
+"light": false,
+"c": "253,235,5"
+},
+"CBC News Network": {
+"f": "logos/cbc-news-network.png",
+"light": true,
+"c": "255,0,0"
+},
+"Global": {
+"f": "logos/global.png",
+"light": true,
+"c": "229,27,35"
+},
+"Love Nature": {
+"f": "logos/love-nature.png",
+"light": true,
+"c": "23,42,74"
+},
+"CityNews Calgary": {
+"f": "logos/citynews-calgary.png",
+"light": false
+},
+"CityNews Toronto": {
+"f": "logos/citynews-toronto.png",
+"light": false
+},
+"CityNews Vancouver": {
+"f": "logos/citynews-vancouver.png",
+"light": false
+},
+"CTV": {
+"f": "logos/ctv.png",
+"light": true,
+"c": "236,0,0"
+},
+"CP24": {
+"f": "logos/cp24.png",
+"light": true
+},
+"CityNews Edmonton": {
+"f": "logos/citynews-edmonton.png",
+"light": false
+},
+"Animal Planet": {
+"f": "logos/animal-planet.png",
+"light": true,
+"c": "0,117,255"
+},
+"Cinemax": {
+"f": "logos/cinemax.png",
+"light": true
+},
+"Cooking Channel": {
+"f": "logos/cooking-channel.png",
+"light": true,
+"c": "149,203,71"
+},
+"Destination America": {
+"f": "logos/destination-america.png",
+"light": true
+},
+"Discovery Channel": {
+"f": "logos/discovery-channel.png",
+"light": true
+},
+"Food Network": {
+"f": "logos/food-network.png",
+"light": true,
+"c": "197,8,60"
+},
+"Hallmark Channel": {
+"f": "logos/hallmark-channel.png",
+"light": true
+},
+"History": {
+"f": "logos/history.png",
+"light": false,
+"c": "248,207,73"
+},
+"Lifetime": {
+"f": "logos/lifetime.png",
+"light": true,
+"c": "249,26,81"
+},
+"MTV": {
+"f": "logos/mtv.png",
+"light": false,
+"c": "247,249,7"
+},
+"Newsmax TV": {
+"f": "logos/newsmax-tv.png",
+"light": true,
+"c": "41,79,169"
+},
+"OWN": {
+"f": "logos/own.png",
+"light": false,
+"c": "199,184,221"
+},
+"Paramount Network": {
+"f": "logos/paramount-network.png",
+"light": true,
+"c": "0,104,166"
+},
+"VH1": {
+"f": "logos/vh1.png",
+"light": true,
+"c": "149,27,201"
+},
+"WE tv": {
+"f": "logos/we-tv.png",
+"light": true,
+"c": "217,49,87"
+},
+"CNBC": {
+"f": "logos/cnbc.png",
+"light": true,
+"c": "0,30,92"
+},
+"Disney Channel": {
+"f": "logos/disney-channel.png",
+"light": true
+},
+"Fox News Channel": {
+"f": "logos/fox-news-channel.png",
+"light": false,
+"c": "1,49,101"
+},
+"HGTV": {
+"f": "logos/hgtv.png",
+"light": false,
+"c": "0,172,214"
+},
+"Investigation Discovery": {
+"f": "logos/investigation-discovery.png",
+"light": true,
+"c": "237,39,38"
+},
+"truTV": {
+"f": "logos/trutv.png",
+"light": true,
+"c": "205,227,72"
+},
+"Disney XD": {
+"f": "logos/disney-xd.png",
+"light": false,
+"c": "7,238,89"
+},
+"AMC": {
+"f": "logos/amc.png",
+"light": true
+},
+"Cartoon Network": {
+"f": "logos/cartoon-network.png",
+"light": false
+},
+"Disney Junior": {
+"f": "logos/disney-junior.png",
+"light": false,
+"c": "0,144,236"
+},
+"HBO": {
+"f": "logos/hbo.png",
+"light": true
+},
+"HBO Family": {
+"f": "logos/hbo-family.png",
+"light": true,
+"c": "240,62,122"
+},
+"National Geographic": {
+"f": "logos/national-geographic.png",
+"light": true,
+"c": "255,208,0"
+},
+"Sundance TV": {
+"f": "logos/sundance-tv.png",
+"light": true
+},
+"TLC": {
+"f": "logos/tlc.png",
+"light": false,
+"c": "238,46,36"
+},
+"Big Ten Network": {
+"f": "logos/big-ten-network.png",
+"light": true,
+"c": "0,131,204"
+},
+"SEC Network": {
+"f": "logos/sec-network.png",
+"light": false,
+"c": "42,78,135"
+},
+"ESPN News": {
+"f": "logos/espn-news.png",
+"light": true,
+"c": "207,0,0"
+},
+"CBS News 24/7": {
+"f": "logos/cbs-news-24-7.png",
+"light": true
+},
+"GB News": {
+"f": "logos/gb-news.png",
+"light": true,
+"c": "0,50,171"
+},
+"Fox 5 WNYW (New York)": {
+"f": "logos/fox-5-wnyw-new-york.png",
+"light": true,
+"c": "212,0,0"
+},
+"MSNBC": {
+"f": "logos/msnbc.png",
+"light": true,
+"c": "8,67,252"
+}
+}

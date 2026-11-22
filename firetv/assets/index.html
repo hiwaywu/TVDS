@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TV</title>
+<!--
+  Fire TV UI. Designed for a 960x540 CSS viewport (1080p panel at xhdpi), driven by the
+  remote only: D-pad + Select arrive as keydown, Back/Menu/media/channel keys arrive via
+  window.tvKey() from MainActivity. Old-WebView-safe CSS on purpose (no `inset`, no flex `gap`):
+  Fire OS 7 devices that never updated Amazon WebView are still Chromium 7x.
+-->
+<style>
+  :root{
+    --bg:#080a0d; --panel:#11161c; --panel2:#18202a; --line:#232c37;
+    --txt:#eef2f7; --dim:#8d9aaa; --dim2:#5d6a79; --acc:#ff3b30; --foc:#ffffff;
+    --ok:#2ee66b; --gold:#f5c451; --warn:#ffb02e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+    font:16px/1.35 "Amazon Ember",Roboto,"Segoe UI",sans-serif;cursor:none}
+  .f{outline:none}
+  .hide{display:none !important}
+
+  /* ================= home ================= */
+  /* ambient backdrop: static base glow + two crossfading layers tinted by the focused channel's brand colour */
+  #bg{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;
+    background:radial-gradient(ellipse at 0% 0%,#14243a 0%,rgba(20,36,58,0) 55%),
+               radial-gradient(ellipse at 100% 100%,#1c1222 0%,rgba(28,18,34,0) 50%),var(--bg)}
+  .amb{position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;transition:opacity .9s ease}
+  .amb.on{opacity:1}
+  #vig{position:absolute;top:0;left:0;right:0;bottom:0;
+    background:radial-gradient(ellipse at 55% 45%,rgba(0,0,0,0) 50%,rgba(0,0,0,.55) 100%),
+               repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 2px,rgba(0,0,0,0) 2px,rgba(0,0,0,0) 6px)}
+  #home{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;padding:22px 34px 0 22px}
+  #rail{width:200px;flex:0 0 200px;display:flex;flex-direction:column;padding:10px 8px 40px;margin:0 14px 0 0;
+    background:rgba(8,11,15,.55);border:1px solid rgba(255,255,255,.05);border-radius:18px}
+  #brand{display:flex;align-items:center;font-weight:700;font-size:22px;padding:4px 12px 16px}
+  #brand i{width:12px;height:12px;border-radius:50%;background:var(--acc);margin-right:10px;display:block}
+  #railItems{flex:1;overflow:hidden;position:relative}
+  .ri{display:flex;align-items:center;padding:7px 12px;border-radius:10px;color:var(--dim);
+    font-size:15px;font-weight:600;margin-bottom:2px;white-space:nowrap;border:2px solid transparent}
+  .ri .ic{width:22px;text-align:center;margin-right:10px;font-size:15px}
+  .ri .ct{margin-left:auto;font-size:11px;color:var(--dim2);font-weight:700}
+  .ri.sel{color:var(--txt);background:rgba(255,255,255,.07)}
+  .ri:focus{color:#000;background:var(--foc);border-color:var(--foc)}
+  .ri:focus .ct{color:#333}
+  .ri.sep{margin-top:8px}
+
+  #main{flex:1;min-width:0;display:flex;flex-direction:column}
+  #mhead{display:flex;align-items:flex-end;padding:6px 6px 12px}
+  #mtitle{font-size:24px;font-weight:700}
+  #mcount{color:var(--dim);font-size:14px;margin-left:10px;padding-bottom:3px}
+  #clock{margin-left:auto;color:var(--dim);font-size:15px;font-weight:600;padding-bottom:3px}
+  #qbox{margin:0 6px 12px;display:flex;align-items:center;background:var(--panel);
+    border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+  #qbox span{color:var(--dim);margin-right:10px}
+  #q{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:17px}
+  #qbox.on{border-color:var(--foc)}
+
+  #grid{flex:1;overflow:hidden;position:relative;padding:4px 6px 40px}
+  .gh{grid-column:1/-1;color:var(--dim);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+    font-weight:700;padding:14px 2px 2px}
+  .gh:first-child{padding-top:0}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:10px}
+  .card{--c:110,140,190;position:relative;background:rgba(17,22,28,.78);border:2px solid rgba(255,255,255,.06);border-radius:12px;
+    padding:9px 10px 9px 9px;display:flex;align-items:center;height:70px;
+    transition:transform .12s ease, background .12s, box-shadow .12s}
+  .lt{width:78px;height:48px;flex:0 0 78px;border-radius:9px;background:#1c242e;margin-right:11px;padding:6px 7px;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#9fb0c2;overflow:hidden}
+  .lt.light{background:#eef1f5}
+  .lt img{max-width:100%;max-height:100%;display:block}
+  .card .nm{min-width:0;flex:1}
+  .card .t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .s{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .card .no{position:absolute;top:5px;right:9px;font-size:11px;color:var(--dim2);font-weight:700}
+  .card .st{position:absolute;bottom:5px;right:9px;font-size:13px;color:var(--gold)}
+  .card .v{color:var(--warn)}
+  .card:focus{background:#f2f5f9;border-color:var(--foc);transform:scale(1.06);z-index:2;
+    box-shadow:0 10px 34px rgba(var(--c),.55),0 4px 14px rgba(0,0,0,.6)}
+  .card:focus .t{color:#000}
+  .card:focus .s,.card:focus .no{color:#4a5563}
+  .card:focus .v{color:#b26a00}
+  .empty{color:var(--dim);font-size:16px;padding:30px 4px}
+
+  #hint{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;
+    justify-content:center;font-size:12.5px;color:var(--dim);
+    background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75) 60%)}
+  #hint b{color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:5px;
+    padding:0 6px;margin:0 6px 0 16px;font-size:11.5px}
+
+  /* ================= player ================= */
+  #player{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:20}
+  #v{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#000}
+  #spin{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;
+    border:4px solid #ffffff22;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  #info{position:absolute;left:0;right:0;bottom:0;padding:70px 44px 30px;
+    background:linear-gradient(#0000,#000000e8 55%);transition:opacity .25s;opacity:0}
+  #info.on{opacity:1}
+  #iRow{display:flex;align-items:center}
+  #iNo{font-size:40px;font-weight:800;color:var(--dim);margin-right:20px;min-width:56px}
+  #iLt{width:110px;height:66px;flex:0 0 110px;margin-right:20px;border-radius:12px;padding:8px 10px}
+  #iName{font-size:30px;font-weight:800}
+  #iSub{font-size:15px;color:#c3ccd7;margin-top:2px}
+  #iRight{margin-left:auto;text-align:right}
+  #iClock{font-size:26px;font-weight:700}
+  #hud{margin-top:6px}
+  #hud span{display:inline-block;font-size:12px;color:#cfd8e3;background:#1e242ce0;border:1px solid #2a3340;
+    border-radius:6px;padding:2px 8px;margin-left:6px}
+  #iHint{margin-top:14px;font-size:12.5px;color:var(--dim)}
+  #iHint b{color:var(--txt);background:#ffffff1a;border-radius:5px;padding:0 6px;margin:0 5px 0 14px}
+  #iHint b:first-child{margin-left:0}
+  #fav{color:var(--gold)}
+  #player.opts #info{padding-bottom:118px}
+  #player.opts #iHint{display:none}
+
+  #ctrl{position:absolute;left:0;right:0;bottom:0;padding:24px 44px 30px;display:flex;justify-content:center;
+    background:linear-gradient(#0000,#000000f0 40%)}
+  .cb{min-width:104px;margin:0 6px;background:#1a212af2;border:2px solid #2a3340;color:#e6ebf2;border-radius:12px;
+    padding:10px 12px 9px;font-size:13px;text-align:center;font-weight:600}
+  .cb b{display:block;font-size:20px;font-weight:400;margin-bottom:2px}
+  .cb:focus{background:var(--foc);color:#000;border-color:var(--foc);transform:scale(1.07)}
+
+  #side{position:absolute;top:0;bottom:0;left:0;width:360px;background:#0b0f14f2;border-right:1px solid var(--line);
+    padding:26px 0 20px;display:flex;flex-direction:column}
+  #sideT{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:0 28px 10px}
+  #sideL{flex:1;overflow:hidden;position:relative;padding:0 16px 30px}
+  .sr{display:flex;align-items:center;padding:8px 12px;border-radius:10px;border:2px solid transparent}
+  .sr .n{width:34px;color:var(--dim2);font-weight:700;font-size:13px}
+  .sr .lt{width:46px;height:28px;flex:0 0 46px;padding:3px 4px;border-radius:6px;margin-right:10px;font-size:10px}
+  .sr .t{flex:1;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sr .q{font-size:11px;color:var(--dim);margin-left:8px}
+  .sr.cur .t{color:var(--acc)}
+  .sr:focus{background:var(--foc);color:#000}
+  .sr:focus .n,.sr:focus .q{color:#444}
+
+  #msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;background:#0e1319f5;
+    border:1px solid var(--line);border-radius:16px;padding:24px 28px;text-align:center}
+  #msgT{font-size:22px;font-weight:800}
+  #msgB{font-size:14.5px;color:#c3ccd7;margin-top:8px}
+  #msgK{font-size:12.5px;color:var(--dim);margin-top:14px}
+  #msgK b{color:var(--txt);background:#ffffff1a;border-radius:5px;padding:0 6px;margin:0 5px 0 12px}
+
+  #num{position:fixed;top:30px;right:44px;z-index:60;background:#000000d0;border:2px solid #fff3;border-radius:14px;
+    padding:8px 20px;font-size:44px;font-weight:800;letter-spacing:4px;min-width:110px;text-align:center}
+  #num small{display:block;font-size:13px;letter-spacing:0;color:var(--dim);font-weight:600}
+
+  /* ================= modal ================= */
+  #modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center}
+  #mbox{width:560px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  #mbox h2{font-size:22px;margin-bottom:12px}
+  .mr{display:flex;align-items:center;padding:12px 14px;border-radius:11px;border:2px solid transparent;font-size:16px}
+  .mr .k{flex:1}
+  .mr .val{color:var(--dim);font-size:14px;font-weight:600}
+  .mr:focus{background:var(--foc);color:#000}
+  .mr:focus .val{color:#333}
+  .mi{width:100%;background:#0b0f14;border:2px solid var(--line);border-radius:10px;color:var(--txt);
+    font-size:16px;padding:10px 12px;outline:0;margin:4px 0}
+  .mi:focus{border-color:var(--foc)}
+  .about{color:var(--dim2);font-size:12px;margin-top:12px;padding:0 14px}
+
+  #toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:#1c2530;border:1px solid #2c3846;
+    color:#e6ebf2;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;z-index:70;
+    max-width:70%;text-align:center}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="bg"><div class="amb" id="ambA"></div><div class="amb" id="ambB"></div><div id="vig"></div></div>
+
+<div id="home">
+  <div id="rail" data-region="rail">
+    <div id="brand"><i></i>TV</div>
+    <div id="railItems"></div>
+  </div>
+  <div id="main">
+    <div id="mhead"><div id="mtitle">All channels</div><div id="mcount"></div><div id="clock"></div></div>
+    <div id="qbox" class="hide" data-region="grid"><span>⌕</span><input id="q" class="f" placeholder="Type a channel name" autocomplete="off"></div>
+    <div id="grid" data-region="grid"></div>
+  </div>
+  <div id="hint"><b>OK</b>watch<b>MENU</b>favourite<b>0-9</b>channel number<b>BACK</b>menu / exit</div>
+</div>
+
+<div id="player" class="hide">
+  <video id="v" playsinline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
+  <div id="spin" class="hide"></div>
+  <div id="info">
+    <div id="iRow">
+      <div id="iNo">-</div>
+      <div id="iLt" class="lt hide"><img id="iLogo" alt=""></div>
+      <div><div id="iName">-</div><div id="iSub">-</div></div>
+      <div id="iRight"><div id="iClock"></div>
+        <div id="hud"><span id="hRes">-</span><span id="hRate">-</span><span id="hLat">-</span></div></div>
+    </div>
+    <div id="iHint"><b>▲ ▼</b>change channel<b>◀</b>channel list<b>OK</b>options<b>⏯</b>pause<b>BACK</b>home</div>
+  </div>
+  <div id="ctrl" class="hide" data-region="ctrl">
+    <div class="cb f" tabindex="0" data-a="list"><b>☰</b>Channels</div>
+    <div class="cb f" tabindex="0" data-a="fav"><b id="cFav">☆</b><span id="cFavT">Favourite</span></div>
+    <div class="cb f" tabindex="0" data-a="qual"><b>HD</b><span id="cQual">MAX</span></div>
+    <div class="cb f" tabindex="0" data-a="aspect"><b>▭</b><span id="cAsp">Fit</span></div>
+    <div class="cb f" tabindex="0" data-a="vlc"><b>⤢</b>Open in VLC</div>
+    <div class="cb f" tabindex="0" data-a="stop"><b>■</b>Stop</div>
+  </div>
+  <div id="side" class="hide" data-region="side"><div id="sideT">Channels</div><div id="sideL"></div></div>
+  <div id="msg" class="hide"><div id="msgT"></div><div id="msgB"></div><div id="msgK"></div></div>
+</div>
+
+<div id="num" class="hide"></div>
+<div id="modal" class="hide" data-region="modal"><div id="mbox"></div></div>
+<div id="toast"></div>
+
+<script src="hls.min.js"></script>
+<script>
+/* =========================================================================
+   state
+   ========================================================================= */
+var LS = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+var S = {
+  groups: [],                       // built-in catalogue
+  imported: [],                     // [{name,url,group,logo}]
+  logos: {},                        // bundled: name -> {f, light, c}
+  all: [],                          // numbered master list
+  favs: LS.get('tvds.favs', []),
+  recents: LS.get('tvds.recents', []),
+  qual: LS.get('tvds.qual', 'max'),
+  aspect: LS.get('tvds.aspect', 'fit'),
+  src: LS.get('tvds.tv.src', 'all'),
+  q: '',
+  rows: [],                         // what the grid shows
+  cur: null, zap: [], hls: null,
+  last: null,                       // previous channel, for "last"
+  retry: 0, paused: false, resumeOnFront: false,
+  retryTimer: null, watchdog: null,
+  stallNote: ''
+};
+var $ = function(s){ return document.querySelector(s); };
+var E = { home: $('#home'), grid: $('#grid'), rail: $('#railItems'), player: $('#player'), v: $('#v'),
+          info: $('#info'), ctrl: $('#ctrl'), side: $('#side'), sideL: $('#sideL'), msg: $('#msg'),
+          spin: $('#spin'), modal: $('#modal'), mbox: $('#mbox'), q: $('#q'), qbox: $('#qbox') };
+var native = window.Android || null;
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function show(el){ el.classList.remove('hide'); }
+function hide(el){ el.classList.add('hide'); }
+function isOn(el){ return !el.classList.contains('hide'); }
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+function keyOf(c){ return c.name + '|' + c.url; }
+function isFav(c){ return S.favs.indexOf(keyOf(c)) > -1; }
+function clockText(){
+  var d = new Date(), h = d.getHours(), m = d.getMinutes();
+  var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+}
+
+/* =========================================================================
+   data
+   ========================================================================= */
+function loadBuiltin(done){
+  var x = new XMLHttpRequest();
+  x.open('GET', 'channels.json', true);
+  x.onload = function(){
+    try { S.groups = JSON.parse(x.responseText).groups || []; } catch(e){ S.groups = []; }
+    done();
+  };
+  x.onerror = function(){ done(); };
+  x.send();
+}
+
+function parseM3U(text){
+  var out = [], pending = null, group = '';
+  var lines = String(text).split(/\r?\n/);
+  for (var i = 0; i < lines.length; i++){
+    var line = lines[i].trim();
+    if (!line || line.indexOf('#EXTM3U') === 0) continue;
+    if (line.indexOf('#EXTGRP:') === 0){ group = line.substring(8).trim(); continue; }
+    if (line.indexOf('#EXTINF') === 0){
+      var name = '', logo = '', g = '', id = '';
+      var comma = line.lastIndexOf(',');
+      if (comma > -1) name = line.substring(comma + 1).trim();
+      var re = /([a-zA-Z0-9-]+)="([^"]*)"/g, m;
+      while ((m = re.exec(line))){
+        var k = m[1].toLowerCase();
+        if (k === 'tvg-logo') logo = m[2];
+        else if (k === 'group-title') g = m[2];
+        else if (k === 'tvg-id') id = m[2];
+      }
+      pending = { name: name || id || 'channel', logo: logo, group: g || group || 'Imported' };
+      continue;
+    }
+    if (line.charAt(0) === '#') continue;
+    if (pending){ out.push({ name: pending.name, url: line, group: pending.group, logo: pending.logo }); pending = null; }
+    else out.push({ name: line.split('/').pop() || line, url: line, group: group || 'Imported', logo: '' });
+  }
+  var seen = {}, uniq = [];
+  for (var j = 0; j < out.length; j++){ if (!seen[out[j].url]){ seen[out[j].url] = 1; uniq.push(out[j]); } }
+  return uniq;
+}
+
+/* one numbered list: built-in in catalogue order, then imported. Numbers are stable per catalogue. */
+function buildAll(){
+  var all = [], n = 1;
+  S.groups.forEach(function(g){
+    (g.channels || []).forEach(function(c){
+      var L = S.logos[c.name] || {};
+      all.push({ no: n++, name: c.name, url: c.url, group: g.name, logo: L.f || c.logo || '', light: !!L.light, col: L.c || '',
+                 badge: c.badge || '',
+                 audio: c.audio || '', play: c.play || 'ok', pnote: c.play_note || '', imp: false });
+    });
+  });
+  S.imported.forEach(function(c){
+    all.push({ no: n++, name: c.name, url: c.url, group: c.group || 'Imported', logo: c.logo || '', badge: '',
+               audio: '', play: 'ok', pnote: '', imp: true });
+  });
+  S.all = all;
+}
+function byKey(k){ for (var i = 0; i < S.all.length; i++) if (keyOf(S.all[i]) === k) return S.all[i]; return null; }
+function byNo(n){ for (var i = 0; i < S.all.length; i++) if (S.all[i].no === n) return S.all[i]; return null; }
+
+function rowsFor(src){
+  if (src === 'fav') return S.favs.map(byKey).filter(Boolean);
+  if (src === 'rec') return S.recents.map(byKey).filter(Boolean);
+  if (src === 'pls') return S.all.filter(function(c){ return c.imp; });
+  if (src === 'search'){
+    var q = S.q.toLowerCase();
+    if (!q) return [];
+    return S.all.filter(function(c){ return c.name.toLowerCase().indexOf(q) > -1 || c.group.toLowerCase().indexOf(q) > -1
+                                            || String(c.no) === q; });
+  }
+  if (src.indexOf('g:') === 0){ var gn = src.substring(2); return S.all.filter(function(c){ return !c.imp && c.group === gn; }); }
+  return S.all;
+}
+function titleFor(src){
+  if (src === 'fav') return 'Favourites';
+  if (src === 'rec') return 'Recently watched';
+  if (src === 'pls') return 'Imported playlist';
+  if (src === 'search') return 'Search';
+  if (src.indexOf('g:') === 0) return src.substring(2);
+  return 'All channels';
+}
+
+/* =========================================================================
+   home: rail + grid
+   ========================================================================= */
+function railDefs(){
+  var d = [ { id: 'search', ic: '⌕', t: 'Search' },
+            { id: 'fav', ic: '★', t: 'Favourites', n: S.favs.filter(byKey).length },
+            { id: 'rec', ic: '↺', t: 'Recent', n: S.recents.filter(byKey).length },
+            { id: 'all', ic: '▦', t: 'All channels', n: S.all.length, sep: 1 } ];
+  S.groups.forEach(function(g){ d.push({ id: 'g:' + g.name, ic: '·', t: g.name, n: (g.channels || []).length }); });
+  if (S.imported.length) d.push({ id: 'pls', ic: '⤓', t: 'Imported', n: S.imported.length });
+  d.push({ id: 'settings', ic: '⚙', t: 'Settings', sep: 1 });
+  return d;
+}
+function renderRail(){
+  E.rail.innerHTML = railDefs().map(function(r){
+    return '<div class="ri f' + (r.sep ? ' sep' : '') + (r.id === S.src ? ' sel' : '') + '" tabindex="0" data-id="' + esc(r.id) + '">' +
+           '<span class="ic">' + r.ic + '</span>' + esc(r.t) + (r.n != null ? '<span class="ct">' + r.n + '</span>' : '') + '</div>';
+  }).join('');
+}
+
+function cardHtml(c){
+  var lg = tile(c);
+  var sub = c.play === 'vlc' ? '<span class="v">needs VLC</span> · ' + esc(c.pnote) : esc([c.badge, c.audio].filter(Boolean).join(' · ') || c.group);
+  return '<div class="card f" tabindex="0" data-no="' + c.no + '"' + (c.col ? ' style="--c:' + c.col + '"' : '') + '>' + lg +
+         '<div class="nm"><div class="t">' + esc(c.name) + '</div><div class="s">' + sub + '</div></div>' +
+         '<span class="no">' + c.no + '</span>' + (isFav(c) ? '<span class="st">★</span>' : '') + '</div>';
+}
+
+function initials(c){ return esc(c.name.replace(/[^A-Za-z0-9]/g, '').substring(0, 3).toUpperCase()); }
+function tile(c){
+  if (!c.logo) return '<div class="lt">' + initials(c) + '</div>';
+  return '<div class="lt' + (c.light ? ' light' : '') + '"><img src="' + esc(c.logo) +
+         '" onerror="this.parentNode.className=\'lt\';this.outerHTML=\'' + initials(c) + '\'"></div>';
+}
+
+/* ambient glow follows the focused channel's brand colour (precomputed in logos.json) */
+var ambFlip = false, ambCol = '';
+function setAmbient(col){
+  col = col || '70,100,150';
+  if (col === ambCol) return;
+  ambCol = col;
+  var a = $('#ambA'), b = $('#ambB'), on = ambFlip ? a : b, off = ambFlip ? b : a;
+  ambFlip = !ambFlip;
+  on.style.background = 'radial-gradient(ellipse at 78% 8%,rgba(' + col + ',.30) 0%,rgba(' + col + ',0) 58%),' +
+                        'radial-gradient(ellipse at 30% 110%,rgba(' + col + ',.13) 0%,rgba(' + col + ',0) 55%)';
+  on.classList.add('on'); off.classList.remove('on');
+}
+E.grid.addEventListener('focusin', function(e){
+  var t = e.target; if (!t.classList || !t.classList.contains('card')) return;
+  var c = byNo(+t.getAttribute('data-no')); setAmbient(c && c.col);
+});
+
+function renderGrid(keepNo){
+  S.rows = rowsFor(S.src);
+  $('#mtitle').textContent = titleFor(S.src);
+  $('#mcount').textContent = S.rows.length ? S.rows.length + ' channels' : '';
+  var html = '';
+  if (!S.rows.length){
+    html = '<div class="empty">' + (S.src === 'fav' ? 'No favourites yet — press MENU on any channel to add it.'
+         : S.src === 'rec' ? 'Nothing watched yet.'
+         : S.src === 'search' ? (S.q ? 'No channel matches "' + esc(S.q) + '".' : 'Press OK on the box above to type.')
+         : 'Nothing here.') + '</div>';
+  } else if (S.src === 'all'){
+    var cur = null, buf = [];
+    S.rows.forEach(function(c){
+      if (c.group !== cur){
+        if (buf.length) html += '<div class="cards">' + buf.join('') + '</div>';
+        buf = []; cur = c.group;
+        html += '<div class="gh">' + esc(cur) + '</div>';
+      }
+      buf.push(cardHtml(c));
+    });
+    if (buf.length) html += '<div class="cards">' + buf.join('') + '</div>';
+  } else {
+    html = '<div class="cards">' + S.rows.map(cardHtml).join('') + '</div>';
+  }
+  E.grid.innerHTML = html;
+  E.grid.scrollTop = 0;
+  if (keepNo){ var el = E.grid.querySelector('.card[data-no="' + keepNo + '"]'); if (el){ mem.grid = el; } }
+}
+
+function setSrc(id){
+  if (id === 'settings') return;
+  if (S.src === id) return;
+  S.src = id;
+  if (id !== 'search') LS.set('tvds.tv.src', id);
+  if (id === 'search') show(E.qbox); else hide(E.qbox);
+  var ris = E.rail.querySelectorAll('.ri');
+  for (var i = 0; i < ris.length; i++) ris[i].classList.toggle('sel', ris[i].getAttribute('data-id') === id);
+  delete mem.grid;
+  renderGrid();
+}
+
+var railTimer = null;
+E.rail.addEventListener('focusin', function(e){
+  var id = e.target.getAttribute && e.target.getAttribute('data-id');
+  if (!id || id === 'settings' || id === 'search') return;
+  clearTimeout(railTimer);
+  railTimer = setTimeout(function(){ railTimer = null; setSrc(id); }, 140);   // debounce: holding ▼ should not re-render 10x
+});
+
+function activate(el){
+  if (el.classList.contains('ri')){
+    var id = el.getAttribute('data-id');
+    if (id === 'settings'){ openSettings(); return; }
+    clearTimeout(railTimer);
+    setSrc(id);
+    if (id === 'search'){ focusEl(E.q); E.q.click(); return; }
+    var first = E.grid.querySelector('.card');
+    if (first) focusEl(first);
+    return;
+  }
+  if (el.classList.contains('card')){
+    var c = byNo(+el.getAttribute('data-no'));
+    if (c) tune(c, S.rows.slice());
+    return;
+  }
+  if (el.classList.contains('cb')){ ctrlAction(el.getAttribute('data-a')); return; }
+  if (el.classList.contains('sr')){
+    var s = byNo(+el.getAttribute('data-no'));
+    closeSide();
+    if (s && (!S.cur || s.url !== S.cur.url)) tune(s, S.zap);
+    return;
+  }
+  if (el.classList.contains('mr')){ modalAction(el); return; }
+}
+
+E.q.addEventListener('input', function(){ S.q = this.value.trim(); renderGrid(); });
+E.q.addEventListener('focus', function(){ E.qbox.classList.add('on'); });
+E.q.addEventListener('blur', function(){ E.qbox.classList.remove('on'); });
+
+/* =========================================================================
+   spatial navigation (D-pad)
+   ========================================================================= */
+var mem = {};   // region -> last focused element
+function regionOf(el){ var r = el && el.closest ? el.closest('[data-region]') : null; return r ? r.getAttribute('data-region') : ''; }
+function visible(el){ return el.getClientRects().length > 0; }
+function inView(el){
+  var r = el.getBoundingClientRect(), sc = el.closest('#grid,#sideL,#railItems');
+  var top = 0, bot = window.innerHeight;
+  if (sc){ var b = sc.getBoundingClientRect(); top = b.top; bot = b.bottom; }
+  return r.bottom > top + 4 && r.top < bot - 4;
+}
+document.addEventListener('focusin', function(e){
+  var t = e.target;
+  if (t && t.classList && t.classList.contains('f')) mem[regionOf(t)] = t;
+});
+
+/* keep the focused element inside its scroller, with room for the group header above it */
+function scrollTo(el){
+  var sc = el.closest('#grid,#sideL,#railItems'); if (!sc) return;
+  var r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  var padTop = sc.id === 'grid' ? 34 : 12, padBot = sc.id === 'grid' ? 48 : 20;
+  if (r.top < b.top + padTop) sc.scrollTop -= (b.top + padTop - r.top);
+  else if (r.bottom > b.bottom - padBot) sc.scrollTop += (r.bottom - (b.bottom - padBot));
+  // near the top of the content: snap fully up so the first group title is visible
+  var contentY = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  if (contentY < 110) sc.scrollTop = 0;
+}
+function focusEl(el){
+  if (!el) return;
+  try { el.focus({ preventScroll: true }); } catch(e){ el.focus(); }
+  scrollTo(el);
+}
+
+function scope(){
+  if (isOn(E.modal)) return E.modal;
+  if (isOn(E.player)){
+    if (isOn(E.side)) return E.side;
+    if (isOn(E.ctrl)) return E.ctrl;
+    return null;
+  }
+  return E.home;
+}
+
+function move(dir){
+  var sc = scope(); if (!sc) return false;
+  var cands = [].slice.call(sc.querySelectorAll('.f')).filter(visible);
+  if (!cands.length) return false;
+  var cur = document.activeElement;
+  if (!cur || cands.indexOf(cur) < 0){ focusEl(defaultFocus(sc, cands)); return true; }
+
+  // leaving the rail before its debounced switch fired: apply it now, or the grid re-renders under the new focus
+  if (railTimer && regionOf(cur) === 'rail'){
+    clearTimeout(railTimer); railTimer = null;
+    var rid = cur.getAttribute('data-id');
+    if (rid && rid !== 'settings' && rid !== 'search') setSrc(rid);
+    cands = [].slice.call(sc.querySelectorAll('.f')).filter(visible);
+  }
+  var a = cur.getBoundingClientRect(), ax = (a.left + a.right) / 2, ay = (a.top + a.bottom) / 2;
+  var curReg = regionOf(cur), best = null, bs = Infinity;
+  cands.forEach(function(c){
+    if (c === cur) return;
+    if (regionOf(c) !== curReg && (dir === 'up' || dir === 'down' || !inView(c))) return;   // ▲▼ never jump columns
+    var b = c.getBoundingClientRect(), bx = (b.left + b.right) / 2, by = (b.top + b.bottom) / 2, p, s;
+    if (dir === 'right'){ if (bx - ax < 6) return; p = Math.max(0, b.left - a.right); s = Math.abs(by - ay); }
+    else if (dir === 'left'){ if (ax - bx < 6) return; p = Math.max(0, a.left - b.right); s = Math.abs(by - ay); }
+    else if (dir === 'down'){ if (by - ay < 6) return; p = Math.max(0, b.top - a.bottom); s = Math.abs(bx - ax); }
+    else { if (ay - by < 6) return; p = Math.max(0, a.top - b.bottom); s = Math.abs(bx - ax); }
+    var score = p * 10 + s;   // stay on the next row/column before drifting sideways
+    if (score < bs){ bs = score; best = c; }
+  });
+  if (!best) return false;
+  var reg = regionOf(best);
+  // into the rail: land on the category being browsed, never a neighbour (focusing a rail item switches the list)
+  if (reg === 'rail' && curReg !== 'rail'){ var sel = E.rail.querySelector('.ri.sel'); if (sel){ focusEl(sel); return true; } }
+  // rail -> a list we have not been in yet: start at its first card, like every TV launcher
+  if (reg === 'grid' && curReg === 'rail' && !(mem.grid && document.contains(mem.grid))){
+    var first = E.grid.querySelector('.card'); if (first){ focusEl(first); return true; }
+  }
+  if (reg !== curReg && mem[reg] && mem[reg] !== cur && document.contains(mem[reg]) && visible(mem[reg]) && inView(mem[reg])) best = mem[reg];
+  focusEl(best);
+  return true;
+}
+
+function defaultFocus(sc, cands){
+  if (sc === E.side){ return E.sideL.querySelector('.sr.cur') || cands[0]; }
+  if (sc === E.home){
+    if (mem.grid && document.contains(mem.grid) && visible(mem.grid)) return mem.grid;
+    return E.grid.querySelector('.card') || E.rail.querySelector('.ri.sel') || cands[0];
+  }
+  return cands[0];
+}
+
+/* =========================================================================
+   player
+   ========================================================================= */
+function bestLevel(h){
+  var bi = 0;
+  h.levels.forEach(function(l, i){
+    var a = h.levels[bi];
+    if ((l.height || 0) > (a.height || 0) || ((l.height || 0) === (a.height || 0) && (l.bitrate || 0) > (a.bitrate || 0))) bi = i;
+  });
+  return bi;
+}
+
+function stopStream(){
+  clearTimers();
+  if (S.hls){ S.hls.destroy(); S.hls = null; }
+  var v = E.v; v.pause(); v.removeAttribute('src'); try { v.load(); } catch(e){}
+}
+
+function tune(c, zap){
+  if (S.cur && S.cur.url !== c.url) S.last = S.cur;
+  S.cur = c;
+  if (zap && zap.length) S.zap = zap;
+  if (S.zap.indexOf(c) < 0) S.zap = S.all;
+  S.retry = 0; S.paused = false;
+  pushRecent(c);
+  show(E.player); hide(E.home);
+  hide(E.msg); hide(E.ctrl); E.player.classList.remove('opts');
+  applyAspect();
+  paintInfo(); flashInfo(5000);
+  stopStream();
+  show(E.spin);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  startStream(c);
+}
+
+/* --- self-healing playback ------------------------------------------------
+   Public HLS relays fail in two different ways and only one of them raises an
+   error:
+     1. the request is refused (relay returns 403 "cached_negative"), and
+        hls.js goes fatal after its own retries;
+     2. the playlist keeps answering 200 but stops advancing - the picture
+        simply freezes and hls.js reports nothing at all.
+   (2) is why a channel could sit dead until you pressed Play. Both are handled
+   here: a stall watchdog catches (2), and every fatal network error schedules
+   a rebuild with exponential backoff that keeps going instead of giving up. */
+var RETRY_MAX = 8;                 // rebuild attempts before the error card
+var STALL_MS = 12000;              // no picture progress this long = stalled
+var STALL_MAX = 10;                // consecutive stalls before giving up
+
+function clearTimers(){
+  clearTimeout(S.retryTimer); S.retryTimer = null;
+  clearInterval(S.watchdog);  S.watchdog = null;
+}
+
+/* rebuild the whole stream: a negative-cached or rotated playlist needs a fresh
+   master fetch, so startLoad() alone is not enough */
+function rebuildStream(c){
+  if (!c || S.cur !== c) return;
+  stopStream();
+  startStream(c);
+}
+
+function scheduleRetry(c, why){
+  if (!c || S.cur !== c) return;
+  clearTimeout(S.retryTimer);
+  S.retry = (S.retry || 0) + 1;
+  if (S.retry > RETRY_MAX){
+    hide(E.spin);
+    failed(c, why);
+    return;
+  }
+  // 2s, 4s, 8s... capped at 20s: long enough for a negative cache to clear,
+  // short enough that a viewer barely notices
+  var wait = Math.min(20000, 2000 * Math.pow(2, S.retry - 1));
+  console.log('retry ' + S.retry + '/' + RETRY_MAX + ' in ' + wait + 'ms: ' + (why || ''));
+  show(E.spin);
+  S.retryTimer = setTimeout(function(){ rebuildStream(c); }, wait);
+}
+
+function startWatchdog(c, h){
+  clearInterval(S.watchdog);
+  var lastTime = -1, lastAdvance = Date.now(), stalls = 0;
+  S.watchdog = setInterval(function(){
+    if (S.hls !== h || S.cur !== c) return;
+    var v = E.v;
+    if (v.paused || S.paused) { lastAdvance = Date.now(); return; }   // user pause is not a stall
+    var t = v.currentTime;
+    if (t !== lastTime){
+      lastTime = t;
+      lastAdvance = Date.now();
+      stalls = 0;
+      S.retry = 0;                       // picture is moving again: full backoff reset
+      return;
+    }
+    if (Date.now() - lastAdvance < STALL_MS) return;
+    // picture has not moved at all: the playlist is probably frozen
+    stalls++;
+    lastAdvance = Date.now();
+    console.log('stall detected (' + stalls + '/' + STALL_MAX + ')');
+    if (stalls > STALL_MAX){ hide(E.spin); failed(c, 'stream stalled'); return; }
+    // reload in place first; if that does not help the next stall rebuilds
+    try { h.startLoad(); } catch (e){}
+    if (stalls >= 3) rebuildStream(c);
+  }, 2000);
+}
+
+function startStream(c){
+  var v = E.v, url = c.url;
+  clearTimers();
+  if (window.Hls && Hls.isSupported()){
+    var h = new Hls({
+      lowLatencyMode: true, maxBufferLength: 10, backBufferLength: 6,
+      liveSyncDurationCount: 2, liveMaxLatencyDurationCount: 4, maxLiveSyncPlaybackRate: 1.3,
+      capLevelToPlayerSize: false, defaultAudioCodec: 'mp4a.40.2',
+      manifestLoadingTimeOut: 15000, fragLoadingMaxRetry: 6,
+      // take the newest fragments when we attach, so a recovered stream resumes
+      // at the live edge instead of replaying a stale buffer
+      manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 6, fragLoadingMaxRetryTimeout: 12000
+    });
+    S.hls = h;
+    h.loadSource(url);
+    h.attachMedia(v);
+    h.on(Hls.Events.MANIFEST_PARSED, function(){
+      if (S.hls !== h) return;
+      // Several US feeds ship a Spanish track marked DEFAULT (FX on this provider
+      // does). Prefer a browser-decodable English rendition over the server default,
+      // otherwise the channel plays but the viewer hears the wrong language.
+      if (h.audioTracks && h.audioTracks.length > 1){
+        var pick = -1;
+        for (var i = 0; i < h.audioTracks.length; i++){
+          var t = h.audioTracks[i];
+          var label = ((t.name || '') + ' ' + (t.lang || '')).toLowerCase();
+          if (/ac-?3|ec-?3/.test(label)) continue;              // undecodable here
+          if (/(^|\W)(eng|en)(\W|$)|english/.test(label)){ pick = i; break; }
+        }
+        if (pick < 0){
+          // no explicit English: take the first non-AC3 track rather than the default
+          for (var j = 0; j < h.audioTracks.length; j++){
+            if (!/ac-?3|ec-?3/.test(((h.audioTracks[j].name || '') + ' ' + (h.audioTracks[j].lang || '')).toLowerCase())){ pick = j; break; }
+          }
+        }
+        if (pick >= 0) h.audioTrack = pick;
+      }
+      v.play().catch(function(){});
+      applyQuality();
+    });
+    // Any real payload from the source means it is serving us again, so clear the
+    // backoff. Reset on the *fragment* events too: LEVEL_LOADED is not enough,
+    // because a playlist can answer 200 while every segment is refused, and then
+    // the retry counter climbs to 8 and the channel parks on the error card even
+    // though it is playing.
+    h.on(Hls.Events.LEVEL_LOADED, function(){ if (S.hls === h) S.retry = 0; });
+    h.on(Hls.Events.FRAG_LOADED, function(){ if (S.hls === h) S.retry = 0; });
+    h.on(Hls.Events.FRAG_BUFFERED, function(){ if (S.hls === h) S.retry = 0; });
+    h.on(Hls.Events.LEVEL_SWITCHED, function(){ if (S.qual === 'max' && S.hls === h && h.currentLevel !== bestLevel(h)) h.currentLevel = bestLevel(h); paintHud(); });
+    h.on(Hls.Events.ERROR, function(_, d){
+      if (S.hls !== h) return;
+      if (!d.fatal) return;                 // hls.js already retries non-fatal ones
+      // codec problems are not worth retrying: the picture will never decode
+      if (/codec|incompatible|bufferAdd|bufferAppend/i.test(d.details || '')){
+        hide(E.spin);
+        failed(c, d.details);
+        return;
+      }
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR && S.retry < 1){
+        S.retry++;
+        h.recoverMediaError();
+        return;
+      }
+      scheduleRetry(c, d.details);
+    });
+    startWatchdog(c, h);
+  } else if (v.canPlayType('application/vnd.apple.mpegurl')){
+    var errs = 0;
+    v.addEventListener('error', function nativeErr(){
+      if (S.cur !== c) { v.removeEventListener('error', nativeErr); return; }
+      if (errs++ < RETRY_MAX) scheduleRetry(c, 'native error');
+      else { v.removeEventListener('error', nativeErr); failed(c, 'native error'); }
+    });
+    v.src = url; v.play().catch(function(){});
+  } else {
+    failed(c, 'HLS not supported by this WebView');
+  }
+}
+
+function failed(c, why){
+  var codec = c.play === 'vlc' || /codec|incompatible|bufferAdd|bufferAppend/i.test(why || '');
+  if (codec){
+    msg('This channel needs VLC',
+        (c.pnote ? c.pnote + ' — ' : '') + 'the built-in player cannot decode this feed.',
+        '<b>OK</b>open in VLC<b>▲ ▼</b>other channel<b>BACK</b>home');
+    E.msg.setAttribute('data-k', 'vlc');
+  } else {
+    msg('Channel unavailable', 'The stream did not load (' + esc(why || 'error') + '). It may be off air right now.',
+        '<b>OK</b>retry<b>▲ ▼</b>other channel<b>BACK</b>home');
+    E.msg.setAttribute('data-k', 'retry');
+  }
+}
+function msg(t, b, k){ $('#msgT').textContent = t; $('#msgB').innerHTML = esc(b); $('#msgK').innerHTML = k; show(E.msg); hide(E.info); E.info.classList.remove('on'); }
+
+E.v.addEventListener('playing', function(){
+  // Real playback is the only reliable proof the source recovered: clear the
+  // backoff here too, otherwise a channel that plays but drops a segment keeps
+  // counting up to 8 and parks on the error card while it is actually fine.
+  S.retry = 0;
+  clearTimeout(S.retryTimer); S.retryTimer = null;
+  hide(E.spin); hide(E.msg); paintHud();
+  console.log('playing ' + (S.cur ? S.cur.no + ' ' + S.cur.name : '') + ' ' + E.v.videoWidth + 'x' + E.v.videoHeight);
+});
+E.v.addEventListener('waiting', function(){ if (!S.paused) show(E.spin); });
+
+function closePlayer(){
+  var c = S.cur;
+  stopStream();
+  S.cur = null;
+  hide(E.player); hide(E.side); hide(E.ctrl); E.player.classList.remove('opts'); hide(E.msg); hide(E.spin);
+  show(E.home);
+  renderRail();
+  renderGrid(c ? c.no : 0);
+  var el = c ? E.grid.querySelector('.card[data-no="' + c.no + '"]') : null;
+  focusEl(el || defaultFocus(E.home, [].slice.call(E.home.querySelectorAll('.f')).filter(visible)));
+}
+
+function zapBy(d){
+  if (!S.cur) return;
+  var list = S.zap.length ? S.zap : S.all, i = list.indexOf(S.cur);
+  if (i < 0) i = 0;
+  var n = list[(i + d + list.length) % list.length];
+  if (n) tune(n);
+}
+
+function togglePause(){
+  if (!S.cur) return;
+  var v = E.v;
+  if (v.paused){
+    S.paused = false;
+    // live TV: resume at the live edge, not where we stopped
+    if (S.hls && S.hls.liveSyncPosition) try { v.currentTime = S.hls.liveSyncPosition; } catch(e){}
+    v.play().catch(function(){});
+    toast('▶ live');
+  } else {
+    S.paused = true; v.pause(); toast('❚❚ paused');
+  }
+  flashInfo(3000);
+}
+
+/* --- info banner --- */
+var infoTimer = null;
+function paintInfo(){
+  var c = S.cur; if (!c) return;
+  $('#iNo').textContent = c.no;
+  $('#iName').innerHTML = esc(c.name) + (isFav(c) ? ' <span id="fav">★</span>' : '');
+  $('#iSub').textContent = [c.group, c.badge, c.audio, c.play === 'vlc' ? 'may need VLC' : ''].filter(Boolean).join('  ·  ');
+  var lg = $('#iLogo'), lt = $('#iLt');
+  lt.className = 'lt' + (c.light ? ' light' : '');
+  if (c.logo){ lg.src = c.logo; lg.onerror = function(){ hide(lt); }; } else hide(lt);
+  $('#iClock').textContent = clockText();
+  $('#hRes').textContent = '-'; $('#hRate').textContent = '-'; $('#hLat').textContent = '-';
+}
+function paintHud(){
+  var h = S.hls; if (!h || !h.levels || !h.levels.length) return;
+  var lv = h.levels[h.currentLevel] || h.levels[bestLevel(h)];
+  if (lv && lv.height) $('#hRes').textContent = lv.width + '×' + lv.height;
+  if (lv && lv.bitrate) $('#hRate').textContent = (lv.bitrate / 1e6).toFixed(1) + ' Mbps';
+  if (E.v.readyState > 2 && !E.v.paused && typeof h.latency === 'number' && isFinite(h.latency) && h.latency > 0) $('#hLat').textContent = h.latency.toFixed(1) + 's behind live';
+  $('#iClock').textContent = clockText();
+}
+function flashInfo(ms){
+  if (isOn(E.msg)) return;
+  E.info.classList.add('on');
+  clearTimeout(infoTimer);
+  infoTimer = setTimeout(function(){ E.info.classList.remove('on'); }, ms || 4500);
+}
+
+/* --- control bar --- */
+var ctrlTimer = null;
+function openCtrl(){
+  E.info.classList.add('on'); clearTimeout(infoTimer);
+  paintCtrl(); show(E.ctrl); E.player.classList.add('opts');
+  focusEl(E.ctrl.querySelector('.cb'));
+  bumpCtrl();
+}
+function bumpCtrl(){ clearTimeout(ctrlTimer); ctrlTimer = setTimeout(closeCtrl, 9000); }
+function closeCtrl(){ hide(E.ctrl); E.player.classList.remove('opts'); clearTimeout(ctrlTimer); flashInfo(1500); if (document.activeElement) document.activeElement.blur(); }
+function paintCtrl(){
+  var f = S.cur && isFav(S.cur);
+  $('#cFav').textContent = f ? '★' : '☆';
+  $('#cFavT').textContent = f ? 'Unfavourite' : 'Favourite';
+  $('#cQual').textContent = S.qual.toUpperCase();
+  $('#cAsp').textContent = { fit: 'Fit', fill: 'Zoom', stretch: 'Stretch' }[S.aspect];
+}
+function ctrlAction(a){
+  bumpCtrl();
+  if (a === 'list'){ closeCtrl(); openSide(); return; }
+  if (a === 'fav' && S.cur){ toggleFav(S.cur); paintInfo(); }
+  if (a === 'qual'){ S.qual = S.qual === 'max' ? 'auto' : 'max'; LS.set('tvds.qual', S.qual); applyQuality(); toast('quality: ' + S.qual.toUpperCase()); }
+  if (a === 'aspect'){ var o = ['fit', 'fill', 'stretch']; S.aspect = o[(o.indexOf(S.aspect) + 1) % 3]; LS.set('tvds.aspect', S.aspect); applyAspect(); }
+  if (a === 'vlc' && S.cur) openVlc();
+  if (a === 'stop'){ closePlayer(); return; }
+  paintCtrl();
+}
+function applyQuality(){
+  if (!S.hls) return;
+  S.hls.currentLevel = S.qual === 'max' ? bestLevel(S.hls) : -1;
+}
+function applyAspect(){ E.v.style.objectFit = { fit: 'contain', fill: 'cover', stretch: 'fill' }[S.aspect] || 'contain'; }
+function openVlc(){
+  if (!S.cur) return;
+  if (native && native.openExternal){
+    stopStream();      // don't keep downloading behind VLC
+    S.resumeOnFront = true;
+    native.openExternal(S.cur.url, S.cur.name);
+  } else toast('VLC hand-off only works in the app');
+}
+
+/* --- side channel list --- */
+var sideTimer = null;
+function openSide(){
+  var list = S.zap.length ? S.zap : S.all;
+  $('#sideT').textContent = (S.zap === S.all || !S.zap.length) ? 'All channels' : titleFor(S.src);
+  E.sideL.innerHTML = list.map(function(c){
+    return '<div class="sr f' + (S.cur && c.url === S.cur.url ? ' cur' : '') + '" tabindex="0" data-no="' + c.no + '">' +
+           '<span class="n">' + c.no + '</span>' + tile(c) + '<span class="t">' + esc(c.name) + '</span>' +
+           '<span class="q">' + esc(c.play === 'vlc' ? 'VLC' : c.badge) + '</span></div>';
+  }).join('');
+  E.sideL.scrollTop = 0;
+  show(E.side);
+  E.info.classList.remove('on');
+  var cur = E.sideL.querySelector('.sr.cur') || E.sideL.querySelector('.sr');
+  if (cur){ focusEl(cur); E.sideL.scrollTop = Math.max(0, cur.offsetTop - E.sideL.clientHeight / 2); }
+  bumpSide();
+}
+function bumpSide(){ clearTimeout(sideTimer); sideTimer = setTimeout(closeSide, 12000); }
+function closeSide(){ hide(E.side); clearTimeout(sideTimer); if (document.activeElement) document.activeElement.blur(); }
+
+/* --- channel number entry --- */
+var numBuf = '', numTimer = null;
+function digit(d){
+  numBuf = (numBuf + d).substring(0, 3);
+  var box = $('#num'), hit = byNo(+numBuf);
+  box.innerHTML = esc(numBuf) + '<small>' + (hit ? esc(hit.name) : 'no channel') + '</small>';
+  show(box);
+  clearTimeout(numTimer);
+  numTimer = setTimeout(commitNum, numBuf.length >= 3 ? 400 : 1600);
+}
+function commitNum(){
+  var n = +numBuf; numBuf = ''; hide($('#num'));
+  var c = byNo(n);
+  if (!c){ toast('no channel ' + n); return; }
+  if (isOn(E.modal)) closeModal();
+  hide(E.side); hide(E.ctrl);
+  tune(c, S.all);
+}
+
+/* =========================================================================
+   favourites / recents
+   ========================================================================= */
+function toggleFav(c){
+  var k = keyOf(c), i = S.favs.indexOf(k);
+  if (i > -1){ S.favs.splice(i, 1); toast('removed from favourites'); }
+  else { S.favs.unshift(k); toast('★ added to favourites'); }
+  S.favs = S.favs.slice(0, 300);
+  LS.set('tvds.favs', S.favs);
+}
+function pushRecent(c){
+  var k = keyOf(c);
+  S.recents = S.recents.filter(function(x){ return x !== k; });
+  S.recents.unshift(k);
+  S.recents = S.recents.slice(0, 30);
+  LS.set('tvds.recents', S.recents);
+}
+function favFocusedCard(){
+  var el = document.activeElement;
+  if (!el || !el.classList.contains('card')) return;
+  var c = byNo(+el.getAttribute('data-no')); if (!c) return;
+  toggleFav(c);
+  var no = c.no;
+  renderRail();
+  if (S.src === 'fav'){
+    var idx = [].indexOf.call(E.grid.querySelectorAll('.card'), el);
+    renderGrid();
+    var cards = E.grid.querySelectorAll('.card');
+    focusEl(cards[Math.min(idx, cards.length - 1)] || E.rail.querySelector('.ri.sel'));
+  } else {
+    var st = el.querySelector('.st');
+    if (isFav(c) && !st) el.insertAdjacentHTML('beforeend', '<span class="st">★</span>');
+    if (!isFav(c) && st) st.parentNode.removeChild(st);
+  }
+  var sel = E.rail.querySelector('.ri[data-id="' + (S.src) + '"]'); if (sel) sel.classList.add('sel');
+}
+
+/* =========================================================================
+   settings modal
+   ========================================================================= */
+function openSettings(){
+  var dev = native && native.device ? native.device() : navigator.userAgent.split(')')[0].split('(')[1];
+  var vlc = native && native.hasVlc ? (native.hasVlc() ? 'installed' : 'not installed') : '-';
+  E.mbox.innerHTML =
+    '<h2>Settings</h2>' +
+    '<div class="mr f" tabindex="0" data-a="qual"><span class="k">Picture quality</span><span class="val">' + (S.qual === 'max' ? 'Always highest' : 'Automatic') + '</span></div>' +
+    '<div class="mr f" tabindex="0" data-a="aspect"><span class="k">Aspect</span><span class="val">' + { fit: 'Fit', fill: 'Zoom to fill', stretch: 'Stretch' }[S.aspect] + '</span></div>' +
+    '<div class="mr f" tabindex="0" data-a="import"><span class="k">Import playlist from URL (.m3u)</span><span class="val">' + (S.imported.length ? S.imported.length + ' channels' : 'none') + '</span></div>' +
+    '<div id="impBox" class="hide"><input id="impUrl" class="mi f" placeholder="http://…/playlist.m3u" value="' + esc(LS.get('tvds.plsurl', '')) + '">' +
+      '<div class="mr f" tabindex="0" data-a="load"><span class="k">Load playlist</span><span class="val">OK</span></div></div>' +
+    (S.imported.length ? '<div class="mr f" tabindex="0" data-a="clear"><span class="k">Remove imported playlist</span><span class="val">✕</span></div>' : '') +
+    '<div class="mr f" tabindex="0" data-a="clrrec"><span class="k">Clear recently watched</span><span class="val">' + S.recents.length + '</span></div>' +
+    '<div class="about">' + S.all.length + ' channels · VLC ' + vlc + ' · ' + esc(dev || '') + ' · ' + esc(native && native.version ? native.version() : 'web') + '</div>';
+  show(E.modal);
+  focusEl(E.mbox.querySelector('.mr'));
+}
+function closeModal(){
+  hide(E.modal);
+  var r = E.rail.querySelector('.ri[data-id="settings"]');
+  if (r && !isOn(E.player)) focusEl(r);
+}
+function modalAction(el){
+  var a = el.getAttribute('data-a');
+  if (a === 'qual'){ S.qual = S.qual === 'max' ? 'auto' : 'max'; LS.set('tvds.qual', S.qual); }
+  if (a === 'aspect'){ var o = ['fit', 'fill', 'stretch']; S.aspect = o[(o.indexOf(S.aspect) + 1) % 3]; LS.set('tvds.aspect', S.aspect); }
+  if (a === 'import'){ show($('#impBox')); var inp = $('#impUrl'); focusEl(inp); inp.click(); return; }
+  if (a === 'load'){ importUrl($('#impUrl').value.trim()); return; }
+  if (a === 'clear'){ S.imported = []; LS.set('tvds.pls', ''); afterDataChange(); if (S.src === 'pls') setSrc('all'); toast('imported playlist removed'); }
+  if (a === 'clrrec'){ S.recents = []; LS.set('tvds.recents', []); afterDataChange(); toast('recents cleared'); }
+  openSettings();
+  var again = E.mbox.querySelector('.mr[data-a="' + a + '"]'); if (again) focusEl(again);
+}
+function importUrl(url){
+  if (!/^https?:\/\//i.test(url)){ toast('enter a full http(s) URL'); return; }
+  toast('loading playlist…');
+  var x = new XMLHttpRequest();
+  x.open('GET', url, true);
+  x.timeout = 20000;
+  x.onload = function(){
+    var t = x.responseText || '';
+    if (x.status >= 400 || (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0)){ toast('that URL is not an .m3u playlist'); return; }
+    var list = parseM3U(t);
+    if (!list.length){ toast('no channels in that playlist'); return; }
+    S.imported = list; LS.set('tvds.pls', t); LS.set('tvds.plsurl', url);
+    afterDataChange();
+    hide(E.modal);
+    S.src = ''; setSrc('pls');
+    var r = E.rail.querySelector('.ri[data-id="pls"]'); if (r) focusEl(r);
+    toast('imported ' + list.length + ' channels');
+  };
+  x.onerror = x.ontimeout = function(){ toast('could not download that playlist'); };
+  x.send();
+}
+function afterDataChange(){ buildAll(); renderRail(); renderGrid(); }
+
+/* =========================================================================
+   keys
+   ========================================================================= */
+function onPlayerKey(k){
+  // overlays first
+  if (isOn(E.msg)){
+    if (k === 'ok'){
+      if (E.msg.getAttribute('data-k') === 'vlc') openVlc();
+      else { hide(E.msg); tune(S.cur); }
+      return true;
+    }
+  }
+  switch (k){
+    case 'up': case 'chup': case 'ff':   zapBy(1); return true;
+    case 'down': case 'chdown': case 'rew': zapBy(-1); return true;
+    case 'left': case 'guide': openSide(); return true;
+    case 'right': case 'info': flashInfo(6000); paintHud(); return true;
+    case 'ok': case 'menu': openCtrl(); return true;
+    case 'playpause': togglePause(); return true;
+    case 'play': if (E.v.paused) togglePause(); return true;
+    case 'pause': if (!E.v.paused) togglePause(); return true;
+    case 'stop': closePlayer(); return true;
+    case 'last': if (S.last) tune(S.last); return true;
+  }
+  return false;
+}
+
+/* one entry point for every key, from the DOM or from MainActivity */
+function handleKey(k){
+  if (k === 'back') return back();
+
+  if (/^[0-9]$/.test(k)){ if (!isOn(E.modal)) { digit(k); return true; } return false; }
+
+  var sc = scope();
+  if (sc === null) return onPlayerKey(k);           // bare video
+
+  if (sc === E.side || sc === E.ctrl){
+    if (sc === E.side) bumpSide(); else bumpCtrl();
+    if (k === 'up' || k === 'down' || k === 'left' || k === 'right'){
+      if (!move(k)){
+        if (sc === E.side && k === 'right') closeSide();
+        if (sc === E.ctrl && (k === 'up' || k === 'down')) closeCtrl();
+      }
+      return true;
+    }
+    if (k === 'chup' || k === 'chdown'){ hide(E.side); hide(E.ctrl); zapBy(k === 'chup' ? 1 : -1); return true; }
+    if (k === 'menu'){ if (sc === E.ctrl) closeCtrl(); else { closeSide(); openCtrl(); } return true; }
+    if (k === 'playpause'){ togglePause(); return true; }
+  }
+
+  if (k === 'up' || k === 'down' || k === 'left' || k === 'right'){ move(k); return true; }
+  if (k === 'ok'){
+    var el = document.activeElement;
+    if (el && el.classList.contains('f') && el.tagName !== 'INPUT') activate(el);
+    else if (!el || el === document.body) move('down');
+    return true;
+  }
+  if (k === 'menu' && sc === E.home){ favFocusedCard(); return true; }
+  return false;
+}
+
+function back(){
+  if (numBuf){ numBuf = ''; clearTimeout(numTimer); hide($('#num')); return true; }
+  if (isOn(E.modal)){ closeModal(); return true; }
+  if (isOn(E.player)){
+    if (isOn(E.side)){ closeSide(); return true; }
+    if (isOn(E.ctrl)){ closeCtrl(); return true; }
+    closePlayer(); return true;
+  }
+  // home: grid -> rail -> exit
+  var el = document.activeElement;
+  if (el && regionOf(el) === 'grid'){ focusEl(E.rail.querySelector('.ri.sel') || E.rail.querySelector('.ri')); return true; }
+  return false;
+}
+
+/* called by MainActivity for Back / Menu / media / channel keys */
+window.tvKey = function(name){ return handleKey(name); };
+
+/* Fire TV: Home / screensaver must stop playback; return re-tunes */
+window.tvLifecycle = function(state){
+  if (state === 'pause'){
+    if (S.cur && S.hls){ stopStream(); S.resumeOnFront = true; }
+  } else if (state === 'resume'){
+    if (S.resumeOnFront && S.cur){ S.resumeOnFront = false; tune(S.cur); }
+  }
+  return true;
+};
+
+var KEYMAP = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 23: 'ok', 32: null,
+               179: 'playpause', 227: 'rew', 228: 'ff', 166: 'chup', 167: 'chdown', 33: 'chup', 34: 'chdown',
+               27: 'back', 8: null };
+document.addEventListener('keydown', function(e){
+  var t = e.target, inInput = t && t.tagName === 'INPUT';
+  var k = KEYMAP[e.keyCode];
+  if (k === undefined){
+    if (!inInput && e.keyCode >= 48 && e.keyCode <= 57) k = String(e.keyCode - 48);
+    else if (!inInput && e.keyCode >= 96 && e.keyCode <= 105) k = String(e.keyCode - 96);
+  }
+  if (inInput){
+    // typing: only Up/Down (leave the box) and Enter (dismiss keyboard, go to results) are ours
+    if (k === 'up' || k === 'down'){ e.preventDefault(); t.blur(); focusEl(t); move(k); return; }
+    if (k === 'ok'){
+      if (t.id === 'impUrl'){ e.preventDefault(); importUrl(t.value.trim()); return; }
+      if (t.id === 'q'){ var first = E.grid.querySelector('.card'); if (first){ e.preventDefault(); t.blur(); focusEl(first); } }
+      return;
+    }
+    if (k === 'back'){ e.preventDefault(); t.blur(); back(); }
+    return;
+  }
+  if (!k) return;
+  e.preventDefault();
+  handleKey(k);
+});
+
+/* the WebView never shows a mouse, but stop accidental page scroll from any source */
+E.grid.addEventListener('wheel', function(e){ e.preventDefault(); }, { passive: false });
+
+/* =========================================================================
+   boot
+   ========================================================================= */
+function boot(){
+  var raw = LS.get('tvds.pls', '');
+  if (raw) S.imported = parseM3U(raw);
+  buildAll();
+  var valid = railDefs().map(function(r){ return r.id; });
+  if (valid.indexOf(S.src) < 0 || S.src === 'search' || S.src === 'settings') S.src = 'all';
+  renderRail();
+  renderGrid();
+  focusEl(E.grid.querySelector('.card') || E.rail.querySelector('.ri.sel'));
+  $('#clock').textContent = clockText();
+  setInterval(function(){
+    $('#clock').textContent = clockText();
+    if (S.hls && E.info.classList.contains('on')) paintHud();
+  }, 1000);
+
+  var m = (location.search || '').match(/[?&]play=([^&]+)/);
+  if (m){
+    var url = decodeURIComponent(m[1]), hit = null;
+    S.all.forEach(function(c){ if (c.url === url || String(c.no) === url) hit = c; });
+    tune(hit || { no: 0, name: 'Stream', url: url, group: '', logo: '', badge: '', audio: '', play: 'ok', pnote: '' }, S.all);
+  }
+}
+// bundled logos first (missing file = no bundled logos, catalogue URLs still work)
+(function(){
+  var x = new XMLHttpRequest();
+  x.open('GET', 'logos.json', true);
+  x.onload = function(){ try { S.logos = JSON.parse(x.responseText) || {}; } catch(e){} loadBuiltin(boot); };
+  x.onerror = function(){ loadBuiltin(boot); };
+  x.send();
+})();
+</script>
+</body>
+</html>

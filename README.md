@@ -24,6 +24,41 @@ sourcing rules, the verification gate, audio/bitrate measurement, the proxy and 
 numbers, the player, the guide matching rules and their failure, packaging, publishing, and
 every bug that cost a rebuild.
 
+## Fire TV / Fire TV Cube app
+
+`release\tvds-firetv.apk` — a separate TV app (package `com.tvapp.firetv`), not the phone UI.
+It shows up in **Your Apps & Channels** with its own banner and is driven entirely by the remote.
+
+| Where | Key | Does |
+|---|---|---|
+| Home | ◀ ▶ ▲ ▼ | move between the category rail and the channel grid |
+| Home | OK | watch the focused channel |
+| Home | MENU | add / remove favourite |
+| Anywhere | 0–9 | tune by channel number (shown on every card) |
+| Watching | ▲ ▼ (also ⏪ ⏩, CH+/CH−) | previous / next channel in the list you came from |
+| Watching | ◀ | channel list over the video |
+| Watching | ▶ | info banner: resolution, bitrate, delay behind live |
+| Watching | OK or MENU | options: channels, favourite, quality, aspect, open in VLC, stop |
+| Watching | ⏯ | pause; pressing it again resumes at the live edge |
+| Anywhere | BACK | close overlay → home → rail → exit |
+
+Channel logos are bundled in the APK (`firetv/assets/logos/`, sourced from the iptv-org
+database), so they load offline. `logos.json` also stores a brand colour for each channel,
+which drives the background glow behind the focused card, and a `light` flag that puts dark
+logos on a light tile. After changing the channel list, rerun `firetv/tools/match_logos.py`
+and then `fetch_logos.py`.
+
+Pressing Home stops the stream, and coming back re-tunes it. HEVC channels and channels with
+AC-3/MP2 audio (marked *needs VLC*) can't be decoded by hls.js. They show a prompt that hands the
+stream to VLC (install *VLC for Fire* from the Appstore).
+
+Build and sideload (Fire TV: Settings → My Fire TV → Developer options → ADB debugging on):
+
+```powershell
+cd firetv
+powershell -ExecutionPolicy Bypass -File .\build-firetv.ps1 -Install 192.168.1.13
+```
+
 ## Windows PC app
 
 `release\tvapp.exe` â€” one file, 12 MB, **no Python and no browser tab**. Double-click it and a
