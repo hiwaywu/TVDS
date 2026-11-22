@@ -1,29 +1,34 @@
-# _work/ — 2026-11-21 session working data
+# _work - working data for the language gate
 
-This directory is **scratch data from the 2026-11-21 "stations timing out"
-session**, kept so the next session can resume without re-doing hours of
-probing. It is not part of the shipped app.
+This directory is scratch: probes, models, captures and screenshots. It is not
+part of the shipped app. `HANDOFF_LANGUAGE.md` in the repo root is the write-up;
+this file only indexes what is here.
 
 | File / dir | What it is | Keep? |
 |---|---|---|
-| `language_gate.py` | **The tool worth keeping.** Audits/proves per-channel language and writes `language` tags. See `HANDOFF.md`. | Keep, promote to repo root later |
-| `language_audit.json` | Full 129-channel language audit output (JSON) | Keep, regenerate anytime |
-| `channels.backup.json` | `channels.json` snapshot taken before this session's source swaps | Keep for one more session, then delete |
-| `alternates.json`, `ranked.jsonl`, `best.txt`, `best.py`, `find_alternates.py`, `rank_alternates.py`, `apply_sources.py` | Source-hunting/ranking runs. **These are how the wrong-language sources got in** — see HANDOFF §5. | Reference only |
-| `relay_probe.py`, `soak.py`, `check_syntax.py` | Probes for the `4.30.180.36` relay, playback soak, syntax gate | Reference only |
-| `final_targets.json`, `index.m3u`, `movies.m3u`, `news.m3u` | Channel lists used during the sweep | Reference only |
-| `installed.apk` | The APK that was side-loaded to the Fire TV for testing | Delete |
-| `shots/`, `devshots/`, `v2/` | ffmpeg screen captures used to check channel identity/language | **Delete before committing** (regenerable) |
+| `listen.py` | **The tool.** Records 40-60 s of a channel, runs Whisper, returns the language it heard. Drives the whole rule. | Keep |
+| `apply_listen.py` | Folds `listen_results.json` into `channels.json` (language tags, dead rows, drops). Dry run by default. | Keep |
+| `listen_results.json` | Per-channel verdict: heard language, confidence, transcript, screenshot name. | Keep, regenerate anytime |
+| `listen_sweep.log` | The last full run, channel by channel, with transcripts. | Regenerable |
+| `bin/faster-whisper/` | whisper-faster r192.3 standalone (CUDA build; run with `--device cpu`). | Keep, 88 MB |
+| `bin/models/faster-whisper-small/` | Multilingual `small` - the only model that reports "Detected language". 461 MB. | Keep |
+| `bin/models/small.en/` | English-only small. Never use for detection. | Optional |
+| `shots/` | Captured frames used to confirm channel identity. | Regenerable |
+| `gatest/` | Synthetic HLS + catalogue used to prove the server gate returns 451. | Regenerable |
+| `language_gate.py`, `language_audit.json` | The previous metadata-only audit. Superseded by `listen.py`; kept for history. | Reference |
+| `channels.backup.json` (in repo `_work/`) | Pre-session catalogue if a revert is needed. | One more session |
 
-## Regenerating the language audit
+## Regenerating the verdicts
 
 ```powershell
-cd 'C:\AI STUFF\TVDS'
-python _work\language_gate.py audit          # human readable
-python _work\language_gate.py audit --json   # machine readable
-python _work\language_gate.py probe <url>    # one source
-python _work\language_gate.py shot <url> out.jpg   # look/listen test
-python _work\language_gate.py tag --apply    # write verified tags (dry run by default)
+cd C:\AI\TVDS
+$env:TVDS_MODEL="small"; $env:TVDS_MODEL_DIR="C:\AI\TVDS\_work\bin\models"
+python _work\listen.py --all --workers 4      # ~15 min for the whole catalogue
+python _work\listen.py --report               # print what is stored
+python _work\apply_listen.py                  # dry run: who ships, who drops
+python _work\apply_listen.py --apply          # write channels.json
+python make_m3u.py                            # re-export the 80-channel playlist
 ```
 
-Takes a few minutes — it opens every source.
+ffmpeg is taken from `%LOCALAPPDATA%\Programs\LNV\Stremio-4\ffmpeg.exe` unless
+`TVDS_FFMPEG` says otherwise.

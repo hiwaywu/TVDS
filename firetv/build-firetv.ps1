@@ -6,7 +6,11 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
 
-$sdk = 'C:\Android\Sdk'
+# the SDK used to live at C:\Android\Sdk; take it from the environment when set,
+# otherwise fall back to the per-user install
+$sdk = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT }
+       elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME }
+       else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $bt  = Join-Path $sdk 'build-tools\36.0.0'      # 34.0.0's d8 crashes on JDK 21
 $jar = Join-Path $sdk 'platforms\android-35\android.jar'
 $jdk = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'

@@ -700,22 +700,25 @@ function startStream(c){
       if (S.hls !== h) return;
       // Several US feeds ship a Spanish track marked DEFAULT (FX on this provider
       // does). Prefer a browser-decodable English rendition over the server default,
-      // otherwise the channel plays but the viewer hears the wrong language.
+      // then a Cantonese one (the catalogue rule is English/Cantonese only), and only
+      // then fall back to the first decodable track - otherwise the channel plays
+      // but the viewer hears the wrong language.
       if (h.audioTracks && h.audioTracks.length > 1){
-        var pick = -1;
+        var usable = [];
         for (var i = 0; i < h.audioTracks.length; i++){
           var t = h.audioTracks[i];
-          var label = ((t.name || '') + ' ' + (t.lang || '')).toLowerCase();
+          var label = ((t.name || '') + ' ' + (t.lang || '') + ' ' +
+                       ((t.attrs && t.attrs.LANGUAGE) || '')).toLowerCase();
           if (/ac-?3|ec-?3/.test(label)) continue;              // undecodable here
-          if (/(^|\W)(eng|en)(\W|$)|english/.test(label)){ pick = i; break; }
+          usable.push({ i: i, s: label });
         }
-        if (pick < 0){
-          // no explicit English: take the first non-AC3 track rather than the default
-          for (var j = 0; j < h.audioTracks.length; j++){
-            if (!/ac-?3|ec-?3/.test(((h.audioTracks[j].name || '') + ' ' + (h.audioTracks[j].lang || '')).toLowerCase())){ pick = j; break; }
-          }
+        var en = null, yue = null;
+        for (var k = 0; k < usable.length; k++){
+          if (!en && /(^|\W)(eng|en)(\W|$)|english/.test(usable[k].s)) en = usable[k];
+          if (!yue && /cantonese|(^|\W)yue(\W|$)|zh-hk/.test(usable[k].s)) yue = usable[k];
         }
-        if (pick >= 0) h.audioTrack = pick;
+        var pick = en || yue || usable[0];
+        if (pick) h.audioTrack = pick.i;
       }
       v.play().catch(function(){});
       applyQuality();

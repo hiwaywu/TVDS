@@ -66,3 +66,12 @@ firetv/assets/channels.json
 
 # recorder working segments (4 MB each, never commit)
 rec/
+
+# language-gate working data (models are 550 MB and ffmpeg is borrowed from Stremio)
+_work/bin/
+_work/shots/
+_work/gatest/
+
+# catalogue snapshots (kept on disk, not in git)
+channels.json.bak-*
+_work/installed.apk

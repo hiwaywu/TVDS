@@ -1135,10 +1135,21 @@ async function play(i){
         hls.startLevel = bi;
       }
       applyQuality();
-      // prefer a browser-decodable audio rendition (skip AC-3/E-AC-3)
+      // ---- audio: English first (the catalogue rule is English/Cantonese only)
+      // Several US feeds carry the same channel with a Spanish or Portuguese track
+      // marked DEFAULT=YES (History and FX on the 15.204.246.24 provider do), so the
+      // browser default is the wrong language. Prefer an English rendition that this
+      // browser can decode, then a Cantonese one; only then fall back to the first
+      // decodable track. AC-3/E-AC-3 is skipped: no browser decodes it.
       if (hls.audioTracks && hls.audioTracks.length > 1){
-        const i = hls.audioTracks.findIndex(t => !/ac-?3|ec-?3/i.test((t.name || '') + (t.lang || '')));
-        if (i >= 0) hls.audioTrack = i;
+        const LANG = t => (((t.name || '') + ' ' + (t.lang || '') + ' ' +
+                            (t.attrs && (t.attrs.LANGUAGE || '') || '')).toLowerCase());
+        const usable = hls.audioTracks.map((t, i) => ({ t, i, s: LANG(t) }))
+                            .filter(x => !/ac-?3|ec-?3/.test(x.s));
+        const en = usable.find(x => /(^|\W)(eng|en)(\W|$)|english/.test(x.s));
+        const yue = usable.find(x => /cantonese|(^|\W)yue(\W|$)|zh-hk/.test(x.s));
+        const pick = en || yue || usable[0];
+        if (pick) hls.audioTrack = pick.i;
       }
       const codecs = (hls.levels[0] && hls.levels[0].attrs && hls.levels[0].attrs.CODECS) || '';
       audioBadge(ch, codecs, hls.audioTracks ? hls.audioTracks.length : 0);

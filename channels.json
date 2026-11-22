@@ -17,7 +17,12 @@
           "load_ms": 893,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "TVB Pearl",
@@ -31,9 +36,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 910,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: http://php.jdshipin.com:8880/TVOD/iptv.php?id=mzt: Server returned 404 Not Found",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ViuTV",
@@ -50,7 +57,12 @@
           "load_ms": 2749,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "HOY Info 78",
@@ -66,7 +78,12 @@
           "load_ms": 814,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "HOY TV 77",
@@ -83,7 +100,12 @@
           "load_ms": 367,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "now News",
@@ -97,9 +119,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 2296,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: no audio track reachable (host stalls; ffmpeg timeout)",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "RTHK TV 31",
@@ -114,7 +138,12 @@
           "load_ms": 758,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "RTHK TV 32",
@@ -131,7 +160,12 @@
           "load_ms": 1218,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "RTHK TV 33",
@@ -147,7 +181,12 @@
           "load_ms": 526,
           "status": "vlc",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "TVB Jade North America",
@@ -164,7 +203,12 @@
           "load_ms": 376,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "TVB News",
@@ -180,7 +224,12 @@
           "load_ms": 502,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "yue",
+          "language_evidence": "ASR heard Chinese on a Hong Kong feed (Cantonese)",
+          "heard_lang": "Chinese",
+          "heard_prob": 0.87,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ViuTVsix",
@@ -194,9 +243,11 @@
           "play": "ok",
           "play_note": "h264 1080p",
           "load_ms": 679,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: Output file #0 does not contain any stream",
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -217,7 +268,12 @@
           "load_ms": 859,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CBS 2 New York",
@@ -233,7 +289,12 @@
           "load_ms": 511,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.89)",
+          "heard_lang": "English",
+          "heard_prob": 0.89,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Fox 5 WNYW (New York)",
@@ -247,9 +308,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 698,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "ASR unsure (Javanese, p=0.32), needs a look",
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -270,7 +333,12 @@
           "load_ms": 360,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "American Heroes Channel",
@@ -284,9 +352,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 436,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000002294b159cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Animal Planet",
@@ -301,9 +371,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 413,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000002b45e929cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Bloomberg TV",
@@ -319,7 +391,12 @@
           "load_ms": 989,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Bounce",
@@ -334,9 +411,11 @@
           "play": "vlc",
           "play_note": "audio eac3",
           "load_ms": 717,
-          "status": "vlc",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001d849c19cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Bravo",
@@ -352,7 +431,12 @@
           "load_ms": 1564,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Cheddar News",
@@ -369,7 +453,12 @@
           "load_ms": 779,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Cinemax",
@@ -383,9 +472,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 3971,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 00000280e4f39cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CMT",
@@ -400,9 +491,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 653,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000014e0ead9c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CNN",
@@ -418,7 +511,12 @@
           "load_ms": 387,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CNN International",
@@ -434,7 +532,12 @@
           "load_ms": 561,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Comet",
@@ -450,7 +553,12 @@
           "load_ms": 168,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Cooking Channel",
@@ -465,9 +573,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 3562,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 00000208318b9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Court TV",
@@ -484,7 +594,12 @@
           "load_ms": 483,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Destination America",
@@ -499,25 +614,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 2217,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Discovery Channel",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "1920x1080 6.85 Mbps",
-          "url": "https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DISCOVERYCHANNEL/CMAF/index.m3u8",
-          "note": "1080p | H.264 | 6.9 Mbps | verified",
-          "audio": "AAC",
-          "measured_mbps": 7.1,
-          "play": "ok",
-          "play_note": "h264 1080p",
-          "load_ms": 1213,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000021dcd639cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "E!",
@@ -531,9 +632,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 2692,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000017047189c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Food Network",
@@ -548,9 +651,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 619,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000002ca58e09cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Grit",
@@ -567,7 +672,12 @@
           "load_ms": 653,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.84)",
+          "heard_lang": "English",
+          "heard_prob": 0.84,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Hallmark Channel",
@@ -583,23 +693,12 @@
           "load_ms": 236,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "HBO 2",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "1920x1080 5.29 Mbps",
-          "url": "http://185.227.34.179:8080/hbo-2-hd/index.m3u8",
-          "note": "1080p | H.264 | 5.3 Mbps | verified",
-          "audio": "AAC",
-          "measured_mbps": 5.13,
-          "play": "ok",
-          "play_note": "h264 + aac 1080p",
-          "load_ms": 1670,
-          "status": "ok",
-          "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.97)",
+          "heard_lang": "English",
+          "heard_prob": 0.97,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "History",
@@ -615,7 +714,12 @@
           "load_ms": 439,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "HLN",
@@ -630,9 +734,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 362,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000020d7b869c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "IFC",
@@ -647,9 +753,11 @@
           "play": "vlc",
           "play_note": "audio ac3",
           "load_ms": 2052,
-          "status": "vlc",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001b259c79c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Lifetime",
@@ -665,7 +773,12 @@
           "load_ms": 326,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "MSNBC",
@@ -681,7 +794,12 @@
           "load_ms": 476,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "MTV",
@@ -696,9 +814,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 638,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000020d82939c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "MTV Live",
@@ -713,9 +833,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 881,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001f8f5ea9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Newsmax TV",
@@ -732,7 +854,12 @@
           "load_ms": 524,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "OWN",
@@ -747,9 +874,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 1017,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001e943a89c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Paramount Network",
@@ -764,9 +893,11 @@
           "play": "vlc",
           "play_note": "audio ac3",
           "load_ms": 1152,
-          "status": "vlc",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 00000131de2c9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "PBS",
@@ -782,7 +913,12 @@
           "load_ms": 430,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Revolt",
@@ -797,9 +933,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 925,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000020e4c0a9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Showtime",
@@ -815,7 +953,12 @@
           "load_ms": 350,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.98)",
+          "heard_lang": "English",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Showtime Family Zone",
@@ -830,9 +973,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 1043,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000002b78cd89cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Starz",
@@ -848,7 +993,12 @@
           "load_ms": 644,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Starz Comedy",
@@ -863,9 +1013,11 @@
           "play": "vlc",
           "play_note": "audio ac3",
           "load_ms": 1256,
-          "status": "vlc",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000024065579cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "SYFY",
@@ -880,9 +1032,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 1021,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001e2b9869c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "TBS",
@@ -898,7 +1052,12 @@
           "load_ms": 1789,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "USA Network",
@@ -914,7 +1073,12 @@
           "load_ms": 2659,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "VH1",
@@ -929,9 +1093,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 2764,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 00000271ba0b9c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "WE tv",
@@ -946,9 +1112,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 988,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001b1beff9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CNBC",
@@ -964,7 +1132,12 @@
           "load_ms": 683,
           "status": "ok",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Comedy Central",
@@ -980,7 +1153,12 @@
           "load_ms": 329,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Disney Channel",
@@ -996,7 +1174,12 @@
           "load_ms": 224,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.97)",
+          "heard_lang": "English",
+          "heard_prob": 0.97,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Fox News Channel",
@@ -1012,7 +1195,12 @@
           "load_ms": 719,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Freeform",
@@ -1028,7 +1216,12 @@
           "load_ms": 221,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "HGTV",
@@ -1044,7 +1237,12 @@
           "load_ms": 860,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Investigation Discovery",
@@ -1058,7 +1256,12 @@
           "load_ms": 261,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ION",
@@ -1073,9 +1276,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 1304,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001e23f419c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "PBS Kids",
@@ -1092,7 +1297,12 @@
           "load_ms": 278,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Starz Cinema",
@@ -1108,7 +1318,12 @@
           "load_ms": 256,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.96)",
+          "heard_lang": "English",
+          "heard_prob": 0.96,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Starz Kids & Family",
@@ -1123,9 +1338,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 735,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001f142f79cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "The Weather Channel",
@@ -1141,7 +1358,12 @@
           "load_ms": 1929,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "truTV",
@@ -1156,25 +1378,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 813,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Disney XD",
-          "badge": "576p",
-          "height": 576,
-          "quality": "1024x576 2.17 Mbps",
-          "url": "http://185.227.34.179:8080/disney-xd/index.m3u8",
-          "note": "576p | H.264 | 2.2 Mbps | verified",
-          "audio": "AAC",
-          "measured_mbps": 2.05,
-          "play": "ok",
-          "play_note": "h264 + aac 576p",
-          "load_ms": 1303,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000025ae61a9cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "FX",
@@ -1190,7 +1398,12 @@
           "load_ms": 306,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.94)",
+          "heard_lang": "English",
+          "heard_prob": 0.94,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "AMC",
@@ -1204,23 +1417,12 @@
           "load_ms": 4181,
           "status": "slow",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Cartoon Network",
-          "badge": "720p",
-          "height": 720,
-          "quality": "?",
-          "url": "https://vodzong.mjunoon.tv:8087/streamtest/cartoon-network-87/live/87H/chunks.m3u8",
-          "note": "live | H.264 | verified",
-          "audio": "AAC",
-          "measured_mbps": 0.81,
-          "play": "ok",
-          "play_note": "h264 + aac 720p",
-          "load_ms": 1341,
-          "status": "ok",
-          "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Disney Junior",
@@ -1236,23 +1438,12 @@
           "load_ms": 1210,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "HBO",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "?",
-          "url": "http://88.212.15.50/live/test_hbo_hd_hevc/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "audio": "AAC",
-          "measured_mbps": 3.27,
-          "play": "ok",
-          "play_note": "h264 + aac 1080p",
-          "load_ms": 1395,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.88)",
+          "heard_lang": "English",
+          "heard_prob": 0.88,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "HBO Family",
@@ -1266,23 +1457,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 354,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "Nat Geo Wild",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "?",
-          "url": "http://88.212.15.50/live/test_ngw/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "play": "vlc",
-          "play_note": "HEVC video",
-          "load_ms": 1310,
-          "status": "vlc",
-          "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 0000023da7809d00] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "National Geographic",
@@ -1296,7 +1475,12 @@
           "load_ms": 1264,
           "status": "vlc",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.98)",
+          "heard_lang": "English",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Nick Jr.",
@@ -1312,21 +1496,12 @@
           "load_ms": 1030,
           "status": "vlc",
           "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "Nickelodeon",
-          "badge": "576p",
-          "height": 576,
-          "quality": "?",
-          "url": "http://88.212.15.50/live/test_nickelodeon_hevc_25p/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "play": "ok",
-          "play_note": "h264 + aac 576p",
-          "load_ms": 1050,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.98)",
+          "heard_lang": "English",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Science Channel",
@@ -1340,53 +1515,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 816,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Sundance TV",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "?",
-          "url": "http://92.114.85.87:8003/play/a004/index.m3u8",
-          "note": "live | H.264 | 2.6 Mbps | verified",
-          "play": "vlc",
-          "play_note": "audio mp2",
-          "load_ms": 11460,
-          "status": "vlc",
-          "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "TLC",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "?",
-          "url": "http://88.212.15.50/live/test_tlc_1200_atk/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "play": "ok",
-          "play_note": "h264 + aac 1080p",
-          "load_ms": 1250,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Travel Channel",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "?",
-          "url": "http://88.212.15.50/live/test_travel_channel_hd_hevc/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "audio": "AAC",
-          "measured_mbps": 3.5,
-          "play": "vlc",
-          "play_note": "HEVC video",
-          "load_ms": 1888,
-          "status": "vlc",
-          "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001cd81d69cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -1408,7 +1541,12 @@
           "load_ms": 494,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CBS Sports HQ",
@@ -1424,7 +1562,12 @@
           "load_ms": 345,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "MLB Network",
@@ -1440,7 +1583,12 @@
           "load_ms": 676,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "NHL Network",
@@ -1457,7 +1605,12 @@
           "load_ms": 452,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Tennis Channel",
@@ -1474,7 +1627,12 @@
           "load_ms": 1858,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.54)",
+          "heard_lang": "English",
+          "heard_prob": 0.54,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Big Ten Network",
@@ -1489,9 +1647,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 1029,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001e140e69c80] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ESPN",
@@ -1507,7 +1667,12 @@
           "load_ms": 1931,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ESPN 2",
@@ -1523,7 +1688,12 @@
           "load_ms": 1765,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ESPNU",
@@ -1539,7 +1709,12 @@
           "load_ms": 305,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Fox Sports 1",
@@ -1555,7 +1730,12 @@
           "load_ms": 1593,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "NBA TV",
@@ -1569,9 +1749,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 642,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "single",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: http://rezofoot.tv/NBATV/index.m3u8: Server returned 404 Not Found",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "SEC Network",
@@ -1586,9 +1768,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 835,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001e382139cc0] Connection to tcp://23.237.104.106:8080 failed: Error number -138 occurred\nhttp://23.237.104.10",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "NFL Network",
@@ -1602,7 +1786,12 @@
           "load_ms": 10706,
           "status": "slow",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "ESPN News",
@@ -1616,23 +1805,12 @@
           "load_ms": 2034,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "Golf Channel",
-          "badge": "720p",
-          "height": 720,
-          "quality": "?",
-          "url": "https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8",
-          "note": "live | H.264 | verified",
-          "audio": "AAC",
-          "measured_mbps": 3.62,
-          "play": "ok",
-          "play_note": "h264 + aac 720p",
-          "load_ms": 1603,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -1653,7 +1831,12 @@
           "load_ms": 1177,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.97)",
+          "heard_lang": "English",
+          "heard_prob": 0.97,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Bloomberg Originals",
@@ -1669,7 +1852,12 @@
           "load_ms": 634,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CGTN",
@@ -1686,7 +1874,12 @@
           "load_ms": 553,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.93)",
+          "heard_lang": "English",
+          "heard_prob": 0.93,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Channel NewsAsia",
@@ -1702,7 +1895,12 @@
           "load_ms": 935,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "DW English",
@@ -1716,9 +1914,11 @@
           "play": "ok",
           "play_note": "h264 + aac 1080p",
           "load_ms": 329,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "ASR unsure (Arabic, p=0.49), needs a look",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "France 24 English",
@@ -1734,7 +1934,12 @@
           "load_ms": 899,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "NBC News NOW",
@@ -1750,7 +1955,12 @@
           "load_ms": 297,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CBS News 24/7",
@@ -1766,7 +1976,12 @@
           "load_ms": 254,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Euronews English",
@@ -1782,7 +1997,12 @@
           "load_ms": 1289,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.87)",
+          "heard_lang": "English",
+          "heard_prob": 0.87,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "NDTV 24x7",
@@ -1798,7 +2018,12 @@
           "load_ms": 1834,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.94)",
+          "heard_lang": "English",
+          "heard_prob": 0.94,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "WION",
@@ -1812,9 +2037,11 @@
           "play": "ok",
           "play_note": "h264 + aac 720p",
           "load_ms": 406,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language_evidence": "listen test: [tcp @ 000001b422f49c80] Failed to resolve hostname wion-klowdtv.amagi.tv: The name does not resolve for the supplied pa",
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Sky News",
@@ -1828,7 +2055,12 @@
           "load_ms": 2684,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.98)",
+          "heard_lang": "English",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -1849,7 +2081,12 @@
           "load_ms": 466,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.95)",
+          "heard_lang": "English",
+          "heard_prob": 0.95,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "BBC Home & Garden",
@@ -1865,7 +2102,12 @@
           "load_ms": 481,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "BBC News",
@@ -1881,7 +2123,12 @@
           "load_ms": 375,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.35)",
+          "heard_lang": "English",
+          "heard_prob": 0.35,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "GB News",
@@ -1897,7 +2144,12 @@
           "load_ms": 980,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.98)",
+          "heard_lang": "English",
+          "heard_prob": 0.98,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "TalkTV",
@@ -1914,23 +2166,12 @@
           "load_ms": 710,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "ITV1",
-          "badge": "720p",
-          "height": 720,
-          "quality": "1280x720 3.00 Mbps",
-          "url": "http://cdn10.live-tv.od.ua:8081/itvrv/abr/playlist.m3u8",
-          "note": "720p | H.264 | 3.0 Mbps | verified",
-          "audio": "AAC",
-          "measured_mbps": 3.06,
-          "play": "ok",
-          "play_note": "h264 + aac 720p",
-          "load_ms": 1419,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Sky News Weather",
@@ -1947,21 +2188,12 @@
           "load_ms": 3651,
           "status": "ok",
           "guide_conf": "none",
-          "guide_hidden": false
-        },
-        {
-          "name": "CBeebies",
-          "badge": "576p",
-          "height": 576,
-          "quality": "?",
-          "url": "http://92.114.85.87:8017/play/a004/index.m3u8",
-          "note": "live | H.264 | 1.5 Mbps | verified",
-          "play": "vlc",
-          "play_note": "audio mp2",
-          "load_ms": 2463,
-          "status": "vlc",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.44)",
+          "heard_lang": "English",
+          "heard_prob": 0.44,
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     },
@@ -1982,23 +2214,12 @@
           "load_ms": 301,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
-        },
-        {
-          "name": "Global",
-          "badge": "1080p",
-          "height": 1080,
-          "quality": "1920x1080 3.89 Mbps",
-          "url": "http://190.93.224.42/GLOBAL/index.m3u8",
-          "note": "1080p | H.264 | 3.9 Mbps | verified",
-          "audio": "AAC",
-          "measured_mbps": 3.86,
-          "play": "ok",
-          "play_note": "h264 + aac 1080p",
-          "load_ms": 2840,
-          "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "Love Nature",
@@ -2014,7 +2235,12 @@
           "load_ms": 5200,
           "status": "slow",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CityNews Calgary",
@@ -2031,7 +2257,12 @@
           "load_ms": 314,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CityNews Toronto",
@@ -2048,7 +2279,12 @@
           "load_ms": 237,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CityNews Vancouver",
@@ -2065,7 +2301,12 @@
           "load_ms": 168,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CTV",
@@ -2082,7 +2323,12 @@
           "load_ms": 1833,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CP24",
@@ -2098,7 +2344,12 @@
           "load_ms": 4312,
           "status": "slow",
           "guide_conf": "none",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=1.00)",
+          "heard_lang": "English",
+          "heard_prob": 1.0,
+          "audio_check": "2026-11-22T00:23:27"
         },
         {
           "name": "CityNews Edmonton",
@@ -2115,7 +2366,12 @@
           "load_ms": 98,
           "status": "ok",
           "guide_conf": "aligned",
-          "guide_hidden": false
+          "guide_hidden": false,
+          "language": "en",
+          "language_evidence": "ASR heard English (p=0.99)",
+          "heard_lang": "English",
+          "heard_prob": 0.99,
+          "audio_check": "2026-11-22T00:23:27"
         }
       ]
     }

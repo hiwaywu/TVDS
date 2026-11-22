@@ -2,13 +2,13 @@
 
 Live TV, sourced and verified by script, served locally, and shipped as an Android app.
 
-**117 English-only channels** — New York locals, US cable, sports, news, UK, Canada — every
-one checked with a segment download before it earned a slot. The lineup is an
-**allowlist of the big English-language networks people actually watch**: CNN, Fox News,
-MSNBC, the ESPN and Fox Sports families, HBO/Showtime/Starz, Turner, Discovery,
-NBCU/Paramount cable, the BBC, ITV, Sky, CTV/CBC/CityNews. Radio, shopping, religious,
-Cantonese/Mandarin and "nobody watches this" feeds are filtered out by construction, not by
-hand.
+**80 channels, each one proved to be English or Cantonese by listening to it.** Every
+channel in the catalogue carries the transcript that earned it its slot: a 40-second
+sample is recorded and run through Whisper, and the language the model hears is written
+back as `language` + `language_evidence`. Anything that came back Spanish, Italian,
+Polish, Czech, Slovak, Korean or Hindi was removed, not muted. See
+[HANDOFF_LANGUAGE.md](HANDOFF_LANGUAGE.md) for the full run and
+[SOP.md](SOP.md) for the pipeline.
 
 Every channel also carries a measured **tier**, so the grid can be read at a glance:
 
@@ -24,6 +24,7 @@ browser. The Android app is a 0.15 MB signed APK built with the SDK tools alone 
 no Android Studio).
 
 **Full write-up, including every bug and its fix: [SOP.md](SOP.md).**
+**The language rule, and what it removed: [HANDOFF_LANGUAGE.md](HANDOFF_LANGUAGE.md).**
 
 ---
 

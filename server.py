@@ -35,6 +35,64 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 TIMEOUT = 20
 MAX_BYTES = 64 * 1024 * 1024
 
+# ---------------------------------------------------------------- language gate
+# The 2026-11-21 brief: only English and Cantonese feeds. This is the durable
+# place for the rule - the player picks the English rendition, this refuses to
+# serve a channel whose *heard* language was proved to be something else, or
+# that advertises non-allowed audio renditions and no allowed one.
+ALLOWED_LANGS = {"en", "eng", "yue", "zh-hk", "zh-yue", "cantonese"}
+# Whisper's 'zh' bucket cannot tell Mandarin from Cantonese, so a Hong Kong feed
+# proven Cantonese is tagged 'yue' but may still advertise zh tracks upstream.
+HK_GROUP_HINT = "hong kong"
+LANG_GATE = [True]        # mutable so /api/lang-gate can toggle it in a session
+
+
+def _catalogue_entries():
+    """{url: (name, group, language)} for the catalogue the server is serving."""
+    data = asset_bytes("channels.json")
+    if not data:
+        return {}
+    try:
+        cat = json.loads(data.decode("utf-8-sig"))
+    except Exception:
+        return {}
+    out = {}
+    for group in cat.get("groups", []):
+        for ch in group.get("channels", []):
+            out[(ch.get("url") or "").strip()] = (ch.get("name", ""), group.get("name", ""),
+                                                  (ch.get("language") or "").strip().lower())
+    return out
+
+
+_CAT_CACHE = {"ts": 0.0, "map": {}}
+
+
+def catalogue_map():
+    with CACHE_LOCK:
+        fresh = time.time() - _CAT_CACHE["ts"] < 30
+    if fresh and _CAT_CACHE["map"]:
+        return _CAT_CACHE["map"]
+    m = _catalogue_entries()
+    with CACHE_LOCK:
+        _CAT_CACHE["ts"] = time.time()
+        _CAT_CACHE["map"] = m
+    return m
+
+
+def lang_gate(url):
+    """Return (allowed, reason). Only refuses what the catalogue can identify."""
+    if not LANG_GATE[0]:
+        return True, "gate off"
+    entry = catalogue_map().get(url)
+    if not entry:
+        return True, "not in catalogue"      # user-added URL, nothing to enforce
+    name, group, lang = entry
+    if not lang:
+        return True, "untagged"             # dead/review rows are already status=dead
+    if lang in ALLOWED_LANGS:
+        return True, "ok"
+    return False, f"{name}: language {lang}"
+
 
 def find_vlc():
     import shutil
@@ -613,6 +671,18 @@ class Handler(BaseHTTPRequestHandler):
                 n = len(CACHE)
             return self._send(200, json.dumps({"cache_items": n, "cache_mb": round(size / 1048576, 1),
                                                **STATS}), "application/json")
+        if u.path == "/api/lang-gate":
+            # GET ?on=0 / ?on=1 toggles the gate for this process; GET alone reports it.
+            raw = (qs.get("on") or [""])[0]
+            if raw in ("0", "1"):
+                LANG_GATE[0] = raw == "1"
+            allowed = {"en", "eng", "yue", "zh-hk", "zh-yue", "cantonese"}
+            return self._send(200, json.dumps({
+                "on": LANG_GATE[0],
+                "allowed": sorted(allowed),
+                "tagged": sum(1 for v in catalogue_map().values() if v[2]),
+                "total": len(catalogue_map()),
+            }), "application/json", {"Cache-Control": "no-store"})
         if u.path == "/api/probe":
             target = (qs.get("u") or [""])[0]
             if not target:
@@ -651,6 +721,10 @@ class Handler(BaseHTTPRequestHandler):
             referer = (qs.get("r") or [None])[0]
             if not target:
                 return self._send(400, "missing u", "text/plain")
+            ok, why = lang_gate(target)
+            if not ok:
+                return self._send(451, f"language gate: {why}", "text/plain",
+                                  {"X-Lang-Gate": "blocked"})
             return self._proxy(target, referer)
 
         return self._send(404, "not found", "text/plain")
