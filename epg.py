@@ -58,6 +58,8 @@ WINDOW_FWD = 36 * 3600          # and up to 36 h ahead
 
 # our name -> extra needles to look for in a guide's display-name
 ALIASES = {
+    # Hong Kong services are no longer in the catalogue (English-only lineup), kept here
+    # so an old channels.json still resolves its listings instead of inventing them
     "tvb jade": ["翡翠台", "jade"],
     "tvb pearl": ["明珠台", "pearl"],
     "tvb news": ["無綫新聞", "无线新闻", "tvb news"],
@@ -70,24 +72,79 @@ ALIASES = {
     "rthk tv 31": ["港台电视31", "港台電視31", "rthk 31"],
     "rthk tv 32": ["港台电视32", "港台電視32", "rthk 32"],
     "rthk tv 33": ["港台电视33", "港台電視33", "rthk 33"],
+    # US locals
     "abc 7 wabc (new york)": ["wabc", "abc 7"],
     "cbs 2 new york": ["wcbs", "cbs 2"],
     "fox 5 wnyw (new york)": ["wnyw", "fox 5"],
+    "nbc 4 new york": ["wnbc", "nbc 4"],
+    "pix 11 (new york)": ["wpix", "pix 11"],
     "cbs news new york": ["wcbs", "cbs news new york"],
     "news 12 new york": ["news 12", "news12"],
-    "fox news channel": ["fox news"],
-    "bbc news": ["bbc news", "bbc world news"],
+    # US cable: the guide spells several of these with a prefix or without the spaces
+    "e!": ["e! entertainment television"],
+    "hbo 2": ["hbo2"],
+    "hbo family": ["hbo family"],
+    "mtv": ["mtv music television"],
+    "mtv live": ["mtvlive"],
+    "starz kids & family": ["starz kids", "starz kids and family"],
+    "travel channel": ["the travel channel"],
+    "pbs": ["pbs stream"],
+    "pbs kids": ["pbs kids stream"],
+    "showtime": ["paramount+ with showtime", "showtime"],
+    "showtime family zone": ["showtime familyzone"],
+    "ion": ["ion television"],
+    "american heroes channel": ["american heroes"],
     "the weather channel": ["weather channel"],
-    "the weather network": ["weather network"],
+    "fox news channel": ["fox news"],
+    "fox business network": ["fox business"],
+    "hallmark movies & mysteries": ["hallmark mystery"],
+    "nick jr.": ["nick jr"],
+    "national geographic": ["nat geo"],
+    "nat geo wild": ["nat geo wild"],
+    "cooking channel": ["cooking channel"],
+    # sports
+    "espn 2": ["espn2"],
+    "espn news": ["espnews"],
+    "fox sports 1": ["fs1 fox sports 1", "fs1"],
+    "fox sports 2": ["fs2 fox sports 2", "fs2"],
+    # international news
+    "al jazeera english": ["al jazeera english", "al jazeera"],
+    "dw english": ["dw"],
+    "france 24 english": ["france 24"],
+    "euronews english": ["euronews"],
+    "channel newsasia": ["channel newsasia", "cna"],
+    "ndtv 24x7": ["ndtv 24x7"],
+    "wion": ["wion"],
+    "sky news": ["sky news"],
+    "cgtn": ["cgtn", "cgtn english"],
+    "nbc news now": ["nbc news now"],
+    "bloomberg originals": ["bloomberg originals"],
+    "cbs news 24/7": ["cbs news national stream", "cbs news 24/7"],
+    # UK
+    "bbc news": ["bbc news", "bbc world news"],
+    "talktv": ["talkradio talktv", "talk tv"],
+    "itv1": ["itv1", "itv 1"],
+    "gb news": ["gb news"],
+    # Canada
     "ctv": ["ctv", "cfcf", "ctv toronto"],
     "ctv news channel": ["ctv news channel", "ctv news"],
     "citynews toronto": ["citytv toronto", "citynews"],
     "citynews vancouver": ["citytv vancouver", "citynews"],
     "citynews calgary": ["citytv calgary", "citynews"],
     "citynews edmonton": ["citytv edmonton", "citynews"],
-    "cp24": ["cp24"],
+    "cp24": ["cable pulse 24 cp24", "cp24"],
     "cbc news network": ["cbc news network", "cbc news"],
     "global": ["global toronto", "global"],
+    "the weather network": ["weather network"],
+}
+
+# English-language channels whose listing lives in another country's file than the group
+# they sit in (the News group is a mix of US, UK and international services)
+INTERNATIONAL = {
+    "Al Jazeera English", "DW English", "France 24 English", "Euronews English",
+    "Channel NewsAsia", "NDTV 24x7", "WION", "Sky News", "Sky News Australia",
+    "CGTN", "NHK World Japan", "TRT World", "ABC News (Australia)", "Bloomberg Originals",
+    "BBC News", "GB News", "TalkTV", "Sky News Weather",
 }
 
 # a channel's group tells us which country file to prefer when a name exists in several
@@ -305,7 +362,7 @@ def set_offset(name, value):
 
 # suffixes that may follow a channel name in a guide and still mean the same channel
 SAFE_SUFFIX = {"hd", "sd", "fhd", "east", "west", "eastern", "pacific", "us", "tv",
-               "canada", "canadian", "feed", "channel", "network"}
+               "canada", "canadian", "feed", "channel", "network", "stream", "live"}
 
 
 def load_map():
@@ -314,6 +371,43 @@ def load_map():
             return {k.lower(): v for k, v in json.load(fh).items() if not k.startswith("_")}
     except Exception:
         return {}
+
+
+def load_country_pins():
+    """guide_map.json '@country' block: {channel: 'GB'} for a channel filed in the wrong
+    country bucket (Sky News sits in the News group but its listing is in the UK file)."""
+    try:
+        with open(MAP_FILE, encoding="utf-8") as fh:
+            block = json.load(fh).get("@country") or {}
+    except Exception:
+        return {}
+    return {k.lower(): v for k, v in block.items() if isinstance(v, str)}
+
+
+COUNTRY_FALLBACK = ["US", "GB", "CA", "HK"]
+
+
+def country_order(group, name, pins):
+    """Countries to try, best first. The group's own country always wins; the rest of the
+    world is only consulted afterwards and only with an exact/alias/suffix match, so a name
+    that exists in two countries still takes its own."""
+    order = []
+    pin = pins.get(name.lower())
+    if pin:
+        order.append(pin)
+    own = GROUP_COUNTRY.get(group)
+    if own:
+        order.append(own)
+    if group == "News" or name in INTERNATIONAL or own is None:
+        order += COUNTRY_FALLBACK
+    else:
+        order += COUNTRY_FALLBACK
+    seen, out = set(), []
+    for cc in order:
+        if cc and cc not in seen:
+            seen.add(cc)
+            out.append(cc)
+    return out
 
 
 def _strict_eq(a, b):
@@ -331,16 +425,21 @@ def _strict_eq(a, b):
 def guide(channels, idx=None, full=False, hidden=None):
     """channels: [(group, name)] -> {name: {now, next, src, matched, progs?}}
 
-    Matching is deliberately strict and country-scoped: a channel only ever takes listings
-    from its own country's index, and only when the guide's display name is the same name
-    (bar an "HD"/"East" style suffix) or an explicit alias. Loose substring matching used
-    to put a Hong Kong schedule on HBO Family, which is worse than no guide at all.
+    Matching is deliberately strict: a channel only takes listings whose display name is
+    the same name (bar an "HD"/"East" style suffix), an explicit alias, or a pin from
+    guide_map.json. Loose substring matching used to put a Hong Kong schedule on HBO
+    Family, which is worse than no guide at all.
+
+    Country scope is tried in order (pin -> the group's country -> the rest), so the News
+    group - a mix of US, UK and international services - finds Sky News in the UK file while
+    every US name still takes its US listing first.
     """
     idx = idx if idx is not None else load()
     now = time.time()
     lo = now - 3600
     hi = now + 6 * 3600
     pins = load_map()
+    country_pins = load_country_pins()
     offsets = load_offsets()
 
     per_country = {}
@@ -355,21 +454,20 @@ def guide(channels, idx=None, full=False, hidden=None):
     for group, name in channels:
         if name in hidden:          # two providers disagree by >30 min: show nothing
             continue
-        want = GROUP_COUNTRY.get(group)
-        table = per_country.get(want) if want else None
-        if not table:
-            continue
 
-        pick = None
-        pin = pins.get(name.lower())
-        if pin:
-            for key, cands in table.items():
-                if key == norm(pin):
-                    pick = cands[0]
+        pick, want = None, None
+        for cc in country_order(group, name, country_pins):
+            table = per_country.get(cc)
+            if not table:
+                continue
+            pin = pins.get(name.lower())
+            if pin:
+                hit = table.get(norm(pin))
+                if hit:
+                    pick, want = hit[0], cc
                     break
-        if not pick:
+            best, best_extra = None, 99.0
             for needle in _needles(name):
-                best, best_extra = None, 99.0
                 for key, cands in table.items():
                     if _strict_eq(needle, key):
                         extra = len(key.split()) - len(needle.split())
@@ -381,14 +479,16 @@ def guide(channels, idx=None, full=False, hidden=None):
                             best, best_extra = cands[0], extra
                             if extra == 0:
                                 break
-                if best:
-                    pick = best
+                if best and best_extra <= 0:
                     break
+            if best:
+                pick, want = best, cc
+                break
         if not pick:
             continue
 
         cid, matched = pick
-        rows = idx[want]["programmes"].get(cid) or []
+        rows = idx.get(want, {}).get("programmes", {}).get(cid) or []
 
         # a per-channel nudge, when the provider's clock does not line up with the feed
         shift = offsets.get(name, 0)

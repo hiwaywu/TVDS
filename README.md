@@ -1,13 +1,23 @@
-﻿# TVDS
+# TVDS
 
 Live TV, sourced and verified by script, served locally, and shipped as an Android app.
 
-141 channels â€” Hong Kong / Cantonese, New York locals, US cable, sports, news, UK, Canada â€”
-every one checked with a segment download before it earned a slot. The lineup is an
-**allowlist of the big networks people actually watch**: CNN, Fox News, MSNBC, the ESPN and
-Fox Sports families, HBO/Showtime/Starz, Turner, Discovery, NBCU/Paramount cable, the BBC,
-ITV, Sky, CTV/CBC/CityNews, TVB Jade / Pearl / News, ViuTV, HOY, RTHK. Radio, shopping,
-religious and "nobody watches this" feeds are filtered out by construction, not by hand.
+**117 English-only channels** — New York locals, US cable, sports, news, UK, Canada — every
+one checked with a segment download before it earned a slot. The lineup is an
+**allowlist of the big English-language networks people actually watch**: CNN, Fox News,
+MSNBC, the ESPN and Fox Sports families, HBO/Showtime/Starz, Turner, Discovery,
+NBCU/Paramount cable, the BBC, ITV, Sky, CTV/CBC/CityNews. Radio, shopping, religious,
+Cantonese/Mandarin and "nobody watches this" feeds are filtered out by construction, not by
+hand.
+
+Every channel also carries a measured **tier**, so the grid can be read at a glance:
+
+| tier | means |
+|---|---|
+| `hq` | 1080p+, ≥ 3 Mbps, starts in under 1.5 s — the **HQ only** button keeps just these |
+| `ok` | ≥ 720p and a sane bitrate, or a 1080p feed that takes a moment to start |
+| `low` | 576p/540p/432p, or a bitrate under ~1.5 Mbps, or a slow start |
+| `dead` | the playlist itself no longer answers |
 
 A local proxy handles the CORS and Referer problems that make public relays unplayable in a
 browser. The Android app is a 0.15 MB signed APK built with the SDK tools alone (no Gradle,
@@ -131,30 +141,57 @@ a 4-hour time ruler across the top, programme blocks on each row with the curren
 highlighted. Click any block to tune that channel; **Now** scrolls back to the present. The
 playing channel's current programme also shows in the bottom bar.
 
-Listings come from public XMLTV dumps (epg.pw, one file per country: HK / CA / US / GB).
-`epg.py` streams them with `iterparse`, keeps a 36-hour window and writes compact JSON
-indexes; the server refreshes them in the background once a day and serves `/api/epg`.
+Listings come from public XMLTV dumps (epgshare01 provider rips first, epg.pw as the
+per-country fallback: CA / US / GB / HK). `epg.py` streams them with `iterparse`, keeps a
+36-hour window and writes compact JSON indexes; the server refreshes them in the background
+once a day and serves `/api/epg`.
 
 ```powershell
 python epg.py --refresh                 # rebuild the indexes now (~220 MB download, 14 s)
 python epg.py --query "CNN"             # what the index says for a channel
 ```
 
-Coverage is **126 of 147** channels: Hong Kong 9/12, New York 3/5, US Cable 73/80,
-Sports 17/17, News 9/14, UK 6/9, Canada 9/10. Relay-only feeds and FAST channels with no
-published schedule show `â€”` â€” the guide never invents a programme.
+Matching is strict and country-aware: a channel only takes a listing whose display name is
+its own name (bar an `HD`/`East` suffix), an explicit alias, or a pin in `guide_map.json`
+(its `@country` block moves a channel such as Sky News into the UK file). Loose substring
+matching is never used — a wrong schedule is worse than no schedule.
+
+Coverage is **110 of 117** channels: New York 3/3, US Cable 63/69, Sports 15/15, News 13/14,
+UK 5/7, Canada 8/9. Relay-only feeds and FAST channels with no published schedule show
+`no guide listings` — the guide never invents a programme.
+
+Every row also prints what the channel measured (`1080p · 4.7 Mbps · 0.4 s start`) and a
+tier dot: green `hq`, blue `ok`, amber `low`, red `offline`. **HQ only** (`h`) keeps the grid
+to the `hq` set.
 
 Requirements: Python 3.8+ on PATH, and a browser with hls.js support (any Chromium/Firefox).
 VLC is optional.
 
-## Android
+## Android / Fire TV
 
 ```powershell
+adb connect 192.168.1.4:5555          # Fire TV: enable ADB debugging in Settings > My Fire TV
 adb install -r release\tvapp.apk
 ```
 
 Or copy `release\tvapp.apk` to the phone and tap it (allow *Install unknown apps*).
-Android 5.0+, 0.15 MB, package `com.tvapp.player`.
+Android 5.0+, 0.16 MB, package `com.tvapp.player`.
+
+The same APK is the phone build, the tablet build and the TV build: it declares
+`LEANBACK_LAUNCHER` (so it appears on the Fire TV home row), does not require a touchscreen,
+and `MainActivity` forwards the remote to the page — **D-pad** moves the guide selection and
+zaps channels, **OK** plays/pauses, **left/right** rewinds 30 s / returns to live, **BACK**
+goes back to the guide instead of quitting, **MENU** toggles *HQ only*.
+
+On the Fire TV the app gives you the full experience by talking to the PC first: it probes
+`http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`) and then
+`http://192.168.1.15:8777` (the LAN address, set in `MainActivity.SERVERS`). If neither
+answers it falls back to the bundled `channels.json` + direct streams, which plays but has no
+guide. To serve the LAN you need the proxy listening beyond localhost:
+
+```powershell
+python server.py --host 0.0.0.0     # the TV can then load http://<pc-ip>:8777/
+```
 
 Deep link straight into a stream:
 
@@ -198,30 +235,57 @@ python expand.py --keep-existing      # keep an already-listed feed this run cou
 Adding a channel is one `T(...)` line in the allowlist at the top of `expand.py`, then a
 re-run. Results are cached in `.cache/probe_cache.json`, so a second run takes seconds.
 
+## Keeping it English-only, high quality and fast
+
+Four scripts own that job, and each one measures the real feed instead of trusting a manifest:
+
+```powershell
+python audit_stations.py --workers 16 --report .cache\audit_report.md
+python upgrade_low.py                # rescue low/dead rows, retire what cannot be saved
+python add_curated.py                # add missing big English networks that clear the gate
+python make_m3u.py
+```
+
+| script | what it does |
+|---|---|
+| `audit_stations.py` | probes master → variant → newest segment for every channel, records height / Mbps / `load_ms`, classifies language (**drops everything that is not English**), grades `hq`/`ok`/`low`/`dead`, and re-orders each group best-first |
+| `upgrade_low.py` | for each `low`/`dead` row, hunts a better feed of the *same* station (allowlist extras, hand picks, public playlists) and swaps it in only if it wins on height, bitrate **and** start time; unrescued `dead` rows are retired and recorded in `.cache/dropped_low.json` |
+| `add_curated.py` | takes the English allowlist entries the catalogue is missing, probes them (including token guesses against the relays that already serve this catalogue) and adds only feeds that clear 1080p / 3 Mbps / 1.8 s |
+| `bitrate_scan.py`, `latency_scan.py`, `playability_scan.py` | single-axis scanners kept from the first pipeline (bitrate only, latency only, playability only) |
+
+The language rule is an explicit table, not a guess: `NON_ENGLISH` in `audit_stations.py`
+lists the Cantonese/Mandarin services (TVB, ViuTV, HOY, RTHK, now, i-CABLE, Phoenix, GDTV,
+GZTV, TVS, Shenzhen, TDM), `ENGLISH_OK` whitelists the international English broadcasters
+(CGTN, DW, France 24, Al Jazeera, CNA, NHK World, TRT, WION, NDTV), and a CJK check on the
+name catches anything new. A station is never dropped because of how its name is spelled.
+
 ## Layout
 
 | Path | What |
 |---|---|
-| `server.py` | proxy (playlist rewriting, CORS, Referer, 192 MB segment cache + read-ahead), `/api/*`, `/open` â†’ VLC |
-| `index.html` | desktop UI â€” hls.js, MAX quality lock, latency HUD |
-| `channels.json` | the 142-channel catalogue |
-| `expand.py` | **the current pipeline**: allowlist â†’ probe â†’ best copy per network |
+| `server.py` | proxy (playlist rewriting, CORS, Referer, 192 MB segment cache + read-ahead), `/api/*`, `/open` → VLC |
+| `index.html` | desktop UI — hls.js, MAX quality lock, latency HUD, guide grid with tier dots |
+| `channels.json` | the 117-channel English catalogue, each row carrying `tier`, `lang`, `height`, `measured_mbps`, `load_ms` |
+| `audit_stations.py` | language + quality + speed audit, tier grading, best-first ordering |
+| `upgrade_low.py` | swap in a better feed for a weak channel, retire what stays dead |
+| `add_curated.py` | add missing English networks that clear the quality/speed gate |
+| `expand.py` | the original rebuild pipeline: allowlist → probe → best copy per network |
 | `audio_scan.py` | ffprobe every channel for its audio track (`AAC` / `AC-3` / `none`) |
 | `build.py`, `import_m3u.py`, `finalize.py`, `fix_heights.py`, `final_pass.py` | first-generation harvest pipeline; still used for `fix_heights` and for importing any single external playlist |
 | `overrides.json` | hand-picked streams that beat the automatic pick |
 | `tvds.m3u` | the catalogue as a standard playlist |
 | `pc/` | Windows app source (`app.py`) + `build-pc.ps1` |
-| `release/tvapp.exe` | the PC app â€” one file, no Python needed |
+| `release/tvapp.exe` | the PC app — one file, no Python needed |
 | `android/` | manifest, `MainActivity`, mobile UI, `build-apk.ps1` |
 | `release/tvapp.apk` | signed Android build |
 
 ## Sources
 
-`iptv-org` catalogue APIs and country playlists, the hk-iptv Cantonese playlist, the Pluto TV
-channel API, station pages (`abc7ny.com/watch`, `cbsnews.com/newyork/live`), broadcaster HLS
-endpoints (BBC, Sky, PBS, NHL, Tennis Channel, CBC/Corus) and the public relays that
-`expand.py` re-verifies on every run. Nothing here re-hosts a stream â€” the player points at
-whatever the broadcaster or relay already serves.
+`iptv-org` catalogue APIs and country/language playlists (us / uk / ca / au / ie / nz / eng),
+the Pluto TV channel API, station pages (`abc7ny.com/watch`, `cbsnews.com/newyork/live`),
+broadcaster HLS endpoints (BBC, Sky, PBS, NHL, Tennis Channel, CBC/Corus) and the public
+relays that `expand.py` re-verifies on every run. Nothing here re-hosts a stream — the player
+points at whatever the broadcaster or relay already serves.
 
 No affiliation with any broadcaster. For personal use.
 

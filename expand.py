@@ -58,7 +58,7 @@ PLAYLISTS = {
 API_CH = "https://iptv-org.github.io/api/channels.json"
 API_ST = "https://iptv-org.github.io/api/streams.json"
 
-GROUP_ORDER = ["Hong Kong", "Cantonese", "New York", "US Cable", "Sports", "News", "UK", "Canada"]
+GROUP_ORDER = ["New York", "US Cable", "Sports", "News", "UK", "Canada"]
 
 
 # --------------------------------------------------------------------------- targets
@@ -365,46 +365,16 @@ TARGETS = [
     T(CA, "CPAC", ["cpac"], regex=[r"^cpac english"]),
 
     # ---------------------------------------------------------------- Hong Kong
-    T(HK, "TVB Jade", ["tvb jade", "jade", "翡翠台", "無綫翡翠台", "无线翡翠台"],
-      regex=[r"^jade$"], extra=[]),
-    T(HK, "TVB Plus", ["tvb plus", "tvbplus", "j2", "無綫plus", "tvb j2"]),
-    T(HK, "TVB News", ["tvb news", "無綫新聞", "无线新闻", "無綫新聞台", "无线新闻台"],
-      regex=[r"^news ?台?$"]),
-    T(HK, "TVB Pearl", ["tvb pearl", "pearl", "明珠台"], regex=[r"^pearl$"]),
-    T(HK, "TVB Finance & Sports", ["tvb finance & sports", "tvb finance", "無綫財經", "无线财经"]),
-    T(HK, "TVB Jade North America", ["tvb jade north america", "翡翠台北美版"]),
-    T(HK, "ViuTV", ["viutv", "viu tv", "viutv (1080i)"]),
-    T(HK, "ViuTVsix", ["viutvsix", "viu tv six", "viutv six"]),
-    T(HK, "HOY TV 77", ["hoy tv", "hoy tv 77", "hoy77", "hoy"],
-      regex=[r"^hoy ?tv$"], extra=["https://hoytv-live-stream.hoy.tv/ch77/index.m3u8"]),
-    T(HK, "HOY Info 78", ["hoy infotainment", "hoy info 78", "hoy78", "hoy 78"],
-      extra=["https://hoytv-live-stream.hoy.tv/ch78/index.m3u8"]),
-    T(HK, "HOY IBC 76", ["hoy ibc", "hoy76", "hoy 76"]),
-    T(HK, "RTHK TV 31", ["rthk tv 31", "rthk31", "港台電視31", "港台电视31"],
-      regex=[r"^rthk ?31$"], extra=["https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8"]),
-    T(HK, "RTHK TV 32", ["rthk tv 32", "rthk32", "港台電視32", "港台电视32"],
-      regex=[r"^rthk ?32$"], extra=["https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8"]),
-    T(HK, "RTHK TV 33", ["rthk tv 33", "rthk33", "港台電視33", "港台电视33"],
-      regex=[r"^rthk ?33$"]),
-    T(HK, "RTHK TV 34", ["rthk tv 34", "rthk34", "港台電視34", "港台电视34"],
-      regex=[r"^rthk ?34$"]),
-    T(HK, "RTHK TV 35", ["rthk tv 35", "rthk35", "港台電視35", "港台电视35"],
-      regex=[r"^rthk ?35$"]),
-    T(HK, "i-CABLE News", ["i-cable news", "icable news", "有線新聞", "有线新闻"]),
-    T(HK, "now News", ["now news", "now新聞", "now 新聞"]),
-    T(HK, "Phoenix Hong Kong", ["phoenix hong kong", "鳳凰衛視香港台", "凤凰卫视香港台"]),
-    T(HK, "TVB Entertainment News", ["tvb entertainment news", "無綫娛樂新聞"]),
-    T(HK, "Celestial Movies", ["celestial movies", "天映頻道", "天映频道"]),
+    # The catalogue is English-only: TVB Jade / Plus / News, ViuTV, HOY, RTHK, now, i-CABLE
+    # and every other Cantonese or Mandarin service was removed on 2026-11-15 (see
+    # audit_stations.py NON_ENGLISH). TVB Pearl and ViuTVsix are English-language feeds but
+    # their published schedule is Chinese, so they go with the rest of the block.
+    # Keeping the targets commented out means a re-run cannot bring Cantonese back in.
+    #
+    # T(HK, "TVB Jade", ...)  T(HK, "TVB Pearl", ...)  T(HK, "ViuTV", ...)  T(HK, "RTHK TV 31", ...)
 
     # ---------------------------------------------------------------- Cantonese (Guangdong)
-    T(CT, "GDTV Pearl River", ["gdtv pearl river", "广东珠江", "廣東珠江", "珠江台", "珠江频道"]),
-    T(CT, "GZTV General", ["gztv general", "广州综合", "廣州綜合", "广州台"]),
-    T(CT, "TVS-2 South", ["tvs-2 south", "南方卫视", "南方衛視", "tvs2"]),
-    T(CT, "GD Sports", ["gd sports", "广东体育", "廣東體育"]),
-    T(CT, "GD News", ["gd news", "广东新闻", "廣東新聞"]),
-    T(CT, "Shenzhen TV", ["shenzhen tv", "深圳卫视", "深圳衛視"]),
-    T(CT, "Macau Asia", ["macau asia", "澳亚卫视", "澳亞衛視"]),
-    T(CT, "TDM Ou Mun", ["tdm ou mun", "澳门澳视", "澳視澳門", "澳门卫视"]),
+    # T(CT, "GDTV Pearl River", ...)  T(CT, "GZTV General", ...)  T(CT, "TVS-2 South", ...)
 ]
 
 # HK relay token guesses: cheap to try, they carry the TVB / ViuTV / HOY feeds.
