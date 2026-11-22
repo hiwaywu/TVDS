@@ -98,9 +98,6 @@ http://4.30.180.36:8420/comedycentral/index.m3u8?token=test
 #EXTINF:-1 tvg-id="DisneyChannel" tvg-name="Disney Channel" group-title="US Cable",Disney Channel
 #EXTGRP:US Cable
 http://4.30.180.36:8420/disneychannel/index.m3u8?token=test
-#EXTINF:-1 tvg-id="FoxNewsChannel" tvg-name="Fox News Channel" group-title="US Cable",Fox News Channel
-#EXTGRP:US Cable
-http://4.30.180.36:8420/foxnews/index.m3u8?token=test
 #EXTINF:-1 tvg-id="Freeform" tvg-name="Freeform" group-title="US Cable",Freeform
 #EXTGRP:US Cable
 http://4.30.180.36:8420/freeform/index.m3u8?token=test
