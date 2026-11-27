@@ -64,10 +64,18 @@ EN_RTHK = {"tv31": "RTHK TV 31", "tv32": "RTHK TV 32", "tv33": "RTHK TV 33"}
 EN_SUFFIX = " (English guide)"
 HKT = 8 * 3600                    # Hong Kong time, no DST
 
-# Streaming-only (FAST) channels such as NBC News NOW, Bloomberg Originals and BBC Food have
-# no cable listing at all. i.mjh.nz republishes the Samsung TV Plus guide as XMLTV; it is
-# indexed after everything else, so it only fills names no other source has.
-FAST_SOURCES = {"US": "https://i.mjh.nz/SamsungTVPlus/us.xml.gz"}
+# Streaming-only (FAST) channels such as NBC News NOW, Bloomberg TV+ and BBC Food have no
+# cable listing at all, and several catalogue streams are the 24/7 streaming version of a
+# station rather than its broadcast feed (CBS News New York, not WCBS). i.mjh.nz republishes
+# the Pluto, Roku and Samsung TV Plus guides as XMLTV. They are indexed after everything else,
+# so they only fill names no other source has; guide_map.json pins a channel to one of them
+# when a live frame showed that is what the stream carries. Pluto is loaded first (its
+# Bloomberg TV+ has real titles, Samsung's only says "Bloomberg TV+").
+FAST_SOURCES = {
+    "US-PLUTO": "https://i.mjh.nz/PlutoTV/us.xml.gz",
+    "US-ROKU": "https://i.mjh.nz/Roku/all.xml.gz",
+    "US-SAMSUNG": "https://i.mjh.nz/SamsungTVPlus/us.xml.gz",
+}
 
 WINDOW_BACK = 6 * 3600          # keep programmes that started up to 6 h ago
 WINDOW_FWD = 36 * 3600          # and up to 36 h ahead
@@ -401,8 +409,12 @@ def refresh(only=None, verbose=True):
                 sum(len(v) for v in idx["programmes"].values()), time.time() - t0))
 
     # streaming-only channels, last so they never override a real listing
+    try:
+        os.remove(os.path.join(CACHE, "fast-US.json"))      # single-source file from 2.2
+    except OSError:
+        pass
     for cc, url in FAST_SOURCES.items():
-        if only and cc not in only:
+        if only and "US" not in only:
             continue
         path = os.path.join(CACHE, "fast-" + cc + ".xml.gz")
         try:
@@ -412,7 +424,7 @@ def refresh(only=None, verbose=True):
                 print("  %-8s download failed: %s" % ("FAST-" + cc, str(exc)[:60]))
             continue
         t0 = time.time()
-        idx = build(cc, path, gzipped=True)
+        idx = build("US", path, gzipped=True)
         try:
             os.remove(path)
         except OSError:
@@ -512,6 +524,18 @@ def load_map():
         return {}
 
 
+def load_fixed_offsets():
+    """guide_map.json '@offset' block: {channel: minutes} for a stream that carries a delayed
+    regional feed (PBS streams the Pacific feed: +180 against the Eastern listing). It is added
+    to the user's own Sync nudge from guide_offset.json, never replaced by it."""
+    try:
+        with open(MAP_FILE, encoding="utf-8") as fh:
+            block = json.load(fh).get("@offset") or {}
+    except Exception:
+        return {}
+    return {k: int(v) for k, v in block.items() if isinstance(v, (int, float))}
+
+
 def load_country_pins():
     """guide_map.json '@country' block: {channel: 'GB'} for a channel filed in the wrong
     country bucket (Sky News sits in the News group but its listing is in the UK file)."""
@@ -580,6 +604,7 @@ def guide(channels, idx=None, full=False, hidden=None, ahead=6 * 3600, cap=40):
     pins = load_map()
     country_pins = load_country_pins()
     offsets = load_offsets()
+    fixed = load_fixed_offsets()
 
     per_country = {}
     for cc, d in idx.items():
@@ -633,7 +658,7 @@ def guide(channels, idx=None, full=False, hidden=None, ahead=6 * 3600, cap=40):
         shift = offsets.get(name, 0)
         if shift is None:
             continue
-        shift = int(shift) * 60 if shift else 0
+        shift = ((int(shift) if shift else 0) + fixed.get(name, 0)) * 60
         if shift:
             rows = [[r[0] + shift, r[1] + shift, r[2]] for r in rows]
 

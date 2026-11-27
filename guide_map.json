@@ -1,10 +1,10 @@
 {
   "_comment": "Pin a channel to the exact display-name used by the guide index. Only needed when the guide spells a channel differently from us; matching is otherwise strict and country-scoped, so a missing pin means 'no listings', never a wrong schedule.",
   "ABC 7 WABC (New York)": "WABC-DT",
-  "CBS 2 New York": "WCBS-DT",
+  "CBS 2 New York": "CBS News New York",
   "Fox 5 WNYW (New York)": "WNYW-DT",
   "AccuWeather NOW": "AccuWeather",
-  "Bloomberg TV": "Bloomberg",
+  "Bloomberg TV": "Bloomberg TV+",
   "Cheddar News": "Cheddar",
   "Sundance TV": "SundanceTV",
   "ION": "ION Television",
@@ -18,5 +18,15 @@
   "RTHK TV 31": "RTHK TV 31 (English guide)",
   "RTHK TV 32": "RTHK TV 32 (English guide)",
   "RTHK TV 33": "RTHK TV 33 (English guide)",
-  "TVB Jade North America": "TVB Jade (English guide)"
+  "TVB Jade North America": "TVB Jade (English guide)",
+  "Bloomberg Originals": "Bloomberg TV+",
+  "Love Nature": "Love Nature English",
+  "@country": {
+    "Love Nature": "US"
+  },
+  "@offset": {
+    "_comment": "minutes added to a channel's listing because its stream is a delayed regional feed",
+    "PBS": 180
+  },
+  "_verified": "Pins for CBS 2 New York, Bloomberg TV, Bloomberg Originals, Love Nature and the PBS offset come from live frames compared with every candidate listing (2026-11-27, two samples each)."
 }

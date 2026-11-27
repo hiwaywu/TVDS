@@ -149,7 +149,7 @@ Listings are English throughout. Sources, best first:
 | **myTV SUPER** (TVB's own guide API) and **RTHK's English timetable** | TVB Jade (and Jade North America), TVB News, TVB Pearl, RTHK TV 31/32/33: English titles instead of the Chinese ones the XMLTV dumps carry |
 | **epgshare01** provider rips | US, US locals, US sports, UK, Canada, Hong Kong |
 | **epg.pw** | the same countries, as a fallback |
-| **i.mjh.nz** Samsung TV Plus guide | streaming-only channels with no cable listing: NBC News NOW, Bloomberg Originals, BBC Food, BBC Home & Garden. Used last, so it only fills gaps |
+| **i.mjh.nz** Pluto, Roku and Samsung TV Plus guides | streaming-only channels with no cable listing (NBC News NOW, BBC Food, BBC Home & Garden) and streams that are the 24/7 streaming edition of a channel rather than its broadcast (CBS News New York, Bloomberg TV+, Love Nature international). Used last, so they only fill gaps or take a channel pinned to them |
 
 `epg.py` streams the XMLTV files with `iterparse`, keeps a 36-hour window and writes compact
 JSON indexes; the server refreshes them in the background once a day and serves `/api/epg`.
@@ -160,6 +160,7 @@ pin finds nothing and the Chinese listing is used as before.
 python epg.py --refresh                 # rebuild the indexes now (~330 MB download, ~80 s)
 python epg.py --query "CNN"             # what the index says for a channel
 python make_guide.py --out guide.json   # the compact file the phone app downloads
+python guide_check.py                   # live frame vs listing for every channel (needs ffmpeg)
 ```
 
 **Online guide for the apps.** `.github/workflows/guide.yml` runs `epg.py --refresh` and
@@ -170,9 +171,31 @@ python make_guide.py --out guide.json   # the compact file the phone app downloa
 offline use and prefers the PC's own guide when the PC is connected. Run the workflow by hand
 from the Actions tab (*TV guide* → *Run workflow*).
 
-Coverage of the 79 shipping channels: **76**. No English listing exists for HOY TV 77, HOY
-Info 78 (their own guide is Chinese only) and Sky News Weather. ViuTV's listing is English
-except for a few local shows.
+**Checked against the picture.** Two providers agreeing proves nothing if the stream is a
+different feed from the one they describe, so `guide_check.py` grabs a live frame of every
+channel and lays it next to what the guide says is on (now, before, after, and 3 hours ago for
+a West Coast feed). The check of 2026-11-27 (43 channels reachable, two samples for each
+suspect) found and fixed:
+
+| Channel | The stream actually is | Fix |
+|---|---|---|
+| CBS 2 New York | CBS News New York, the 24/7 news stream | pinned to the *CBS News New York* listing (Pluto / Roku) |
+| Bloomberg TV, Bloomberg Originals | both Bloomberg TV+ | pinned to *Bloomberg TV+* (Pluto: real titles) |
+| Love Nature | the international feed | pinned to *Love Nature English* (Roku) |
+| PBS | the Pacific feed, 3 hours behind | `"@offset": {"PBS": 180}` in `guide_map.json` |
+| CityNews Toronto / Calgary / Vancouver / Edmonton | CityNews 24/7 rolling local news, which has no schedule | listings hidden |
+| ABC 7 WABC | ABC7's own 24/7 stream ("The Loop"), matching no listing | listings hidden |
+| Disney Junior | a regional feed matching neither US East, US Pacific nor UK | listings hidden |
+| CTV | **not CTV**: Calabasas (California) community TV | listings hidden; the stream needs replacing |
+
+`"@offset"` minutes are added to your own *Sync* nudge, never replaced by it. 36 channels
+could not be checked from the test machine because their relays refused it (the
+`4.30.180.36:8420` group, the Hong Kong `jdshipin` relays and the sports relay); re-run
+`python guide_check.py` on the PC to look at those.
+
+Coverage of the 79 shipping channels: **69** (the 7 above are hidden on purpose). No English listing
+exists for HOY TV 77, HOY Info 78 (their own guide is Chinese only) and Sky News Weather.
+ViuTV's listing is English except for a few local shows.
 
 Matching is strict and country-aware: a channel only takes a listing whose display name is
 its own name (bar an `HD`/`East` suffix), an explicit alias, or a pin in `guide_map.json`

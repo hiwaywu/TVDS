@@ -267,13 +267,14 @@
           "play_note": "h264 1080p",
           "load_ms": 859,
           "status": "ok",
-          "guide_conf": "none",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.99)",
           "heard_lang": "English",
           "heard_prob": 0.99,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "stream is ABC7's own 24/7 stream ('The Loop'); neither the WABC nor the Roku ABC7 listing matched it (checked against live frames 2026-11-27)"
         },
         {
           "name": "CBS 2 New York",
@@ -1437,13 +1438,14 @@
           "play_note": "h264 + aac 576p",
           "load_ms": 1210,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.88)",
           "heard_lang": "English",
           "heard_prob": 0.88,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "relay carries a regional feed that matched neither the US East, US Pacific nor UK schedule (checked against live frames 2026-11-27)"
         },
         {
           "name": "HBO Family",
@@ -2256,13 +2258,14 @@
           "play_note": "h264 + aac 720p",
           "load_ms": 314,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=1.00)",
           "heard_lang": "English",
           "heard_prob": 1.0,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)"
         },
         {
           "name": "CityNews Toronto",
@@ -2278,13 +2281,14 @@
           "play_note": "h264 + aac 720p",
           "load_ms": 237,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=1.00)",
           "heard_lang": "English",
           "heard_prob": 1.0,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)"
         },
         {
           "name": "CityNews Vancouver",
@@ -2300,13 +2304,14 @@
           "play_note": "h264 + aac 720p",
           "load_ms": 168,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.99)",
           "heard_lang": "English",
           "heard_prob": 0.99,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)"
         },
         {
           "name": "CTV",
@@ -2322,13 +2327,14 @@
           "play_note": "h264 + mp3 480p",
           "load_ms": 1833,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=1.00)",
           "heard_lang": "English",
           "heard_prob": 1.0,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "the stream is Calabasas community TV (cdn3.wowza.com/.../calabasas), not CTV (checked against live frames 2026-11-27)"
         },
         {
           "name": "CP24",
@@ -2365,13 +2371,14 @@
           "play_note": "h264 + aac 540p",
           "load_ms": 98,
           "status": "ok",
-          "guide_conf": "aligned",
-          "guide_hidden": false,
+          "guide_conf": "stream-mismatch",
+          "guide_hidden": true,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.99)",
           "heard_lang": "English",
           "heard_prob": 0.99,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)"
         }
       ]
     }

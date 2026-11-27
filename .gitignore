@@ -76,6 +76,7 @@ rec/
 _work/bin/
 _work/shots/
 _work/gatest/
+_work/guidecheck/
 
 # catalogue snapshots (kept on disk, not in git)
 channels.json.bak-*
