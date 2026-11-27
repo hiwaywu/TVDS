@@ -170,7 +170,7 @@ VLC is optional.
 
 ## Android phone & tablet app
 
-`release\tvapp.apk` — package `com.tvapp.player`, Android 5.0+, 1.7 MB (channel logos included).
+`release\tvapp.apk` — package `com.tvapp.player`, version 2.1, Android 5.0+, 1.7 MB (channel logos included).
 Copy it to the phone and tap it (allow *Install unknown apps*), or:
 
 ```powershell
@@ -193,12 +193,29 @@ A touch UI built like a modern IPTV app, in portrait and landscape:
 | **Favourites** | the pinned channels |
 | **Settings** | quality (Best / Auto), buffer (Live / Smooth / Deep), picture (Fit / Zoom / Stretch), captions, offline channels, M3U / stream import, PC server address |
 
-The player opens over the list: picture on top, the programme with its progress and *up next*
-below, then the rest of the list you came from. **Swipe left/right** on the picture to change
-channel, **rotate** (or tap ⛶) for fullscreen with a channel drawer, **BACK** shrinks it to a
-mini player above the tab bar so you can keep browsing, and pressing **Home** while a channel
-plays pops it out into a picture-in-picture window (Android 8+). Channels that need HEVC/AC-3
-show an *Open in VLC* card. The screen stays on only while something is playing.
+The player opens over the list. While a channel connects it shows that channel's logo and
+colours (and "Reconnecting · attempt n of 8" if the relay is refusing), not a black box.
+Portrait puts the show on air, its progress and action chips (favourite, pop out, audio &
+subtitles, sleep timer, VLC) under the picture, with three tabs: **Channels** (the list you came
+from), **Schedule** (the rest of the day on this channel) and **Info** (resolution, bitrate,
+codec, delay behind live, buffer, source). Fullscreen shows the channel at the top and the show,
+its times and a progress bar, and what's next at the bottom.
+
+| Gesture on the picture | Does |
+|---|---|
+| tap | controls on / off |
+| swipe ← → | next / previous channel |
+| swipe ↑ / ↓ (portrait) | fullscreen / shrink to the mini player |
+| swipe up/down, right half (fullscreen) | media volume |
+| swipe up/down, left half (fullscreen) | screen brightness (this app only; reset when you leave fullscreen) |
+| pinch out / in | zoom to fill / fit |
+
+The ⚙ sheet holds quality, buffer, picture size, audio & subtitle tracks (shown by language
+name), a sleep timer (15 min to 2 h, or *when this show ends*), *Open in VLC* and *Copy stream
+link*. 🔒 on the left of the fullscreen picture locks the screen: controls, gestures and BACK
+are ignored until *Tap to unlock*. **BACK** otherwise shrinks the player to a mini bar above
+the tab bar, and pressing **Home** while a channel plays pops it out into a picture-in-picture
+window (Android 8+). The screen stays on only while something is playing.
 
 The app works on its own from the bundled `channels.json` (streams are played directly). It
 also looks for the PC server at `http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`),

@@ -5,9 +5,12 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.util.Log;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 
@@ -121,6 +124,63 @@ public class Bridge {
         if (m == null) return;
         ui(new Runnable() {
             public void run() { m.setPlaying(on); }
+        });
+    }
+
+    /* ---- swipe gestures on the fullscreen picture: right half = volume, left half = brightness ---- */
+
+    /** Media volume as "current/max", e.g. "7/15". */
+    @JavascriptInterface
+    public String getVolume() {
+        MainActivity m = act.get();
+        if (m == null) return "";
+        try {
+            AudioManager am = (AudioManager) m.getSystemService(Context.AUDIO_SERVICE);
+            return am.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    @JavascriptInterface
+    public void setVolume(int level) {
+        MainActivity m = act.get();
+        if (m == null) return;
+        try {
+            AudioManager am = (AudioManager) m.getSystemService(Context.AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            // no FLAG_SHOW_UI: the page draws its own volume bar
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.max(0, Math.min(max, level)), 0);
+        } catch (Exception ignored) {     // e.g. Do Not Disturb refuses volume changes
+        }
+    }
+
+    /** This window's brightness override (0..1), else the system brightness. */
+    @JavascriptInterface
+    public float getBrightness() {
+        MainActivity m = act.get();
+        if (m == null) return -1f;
+        float b = m.getWindow().getAttributes().screenBrightness;
+        if (b >= 0) return b;
+        try {
+            return Settings.System.getInt(m.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS) / 255f;
+        } catch (Exception e) {
+            return 0.5f;
+        }
+    }
+
+    /** 0..1 overrides the brightness for this window only; a negative value hands it back to the system. */
+    @JavascriptInterface
+    public void setBrightness(final float v) {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() {
+            public void run() {
+                WindowManager.LayoutParams lp = m.getWindow().getAttributes();
+                lp.screenBrightness = v < 0 ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                                            : Math.max(0.01f, Math.min(1f, v));
+                m.getWindow().setAttributes(lp);
+            }
         });
     }
 
