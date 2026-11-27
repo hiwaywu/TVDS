@@ -216,6 +216,70 @@ public class Bridge {
         });
     }
 
+    /* ---- native player (NativeVideo): HEVC video and AC-3 / E-AC-3 / MP2 audio ---- */
+
+    @JavascriptInterface
+    public boolean nvAvailable() {
+        return true;
+    }
+
+    @JavascriptInterface
+    public void nvPlay(final String url, final String referer, final boolean best) {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.play(url, referer, best); } });
+    }
+
+    @JavascriptInterface
+    public void nvStop() {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.stop(); } });
+    }
+
+    @JavascriptInterface
+    public void nvPause() {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.pause(); } });
+    }
+
+    @JavascriptInterface
+    public void nvResume() {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.resume(); } });
+    }
+
+    @JavascriptInterface
+    public void nvLive() {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.live(); } });
+    }
+
+    /** The page's video rectangle in physical pixels; top = draw above the page (mini / PiP). */
+    @JavascriptInterface
+    public void nvRect(final int x, final int y, final int w, final int h, final boolean top) {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.rect(x, y, w, h, top); } });
+    }
+
+    @JavascriptInterface
+    public void nvAspect(final String mode) {
+        final MainActivity m = act.get();
+        if (m == null) return;
+        ui(new Runnable() { public void run() { m.nv.aspect(mode); } });
+    }
+
+    /** JSON snapshot (state, position, live offset, size, codecs, decoders), refreshed every second. */
+    @JavascriptInterface
+    public String nvInfo() {
+        MainActivity m = act.get();
+        return m == null || m.nv == null ? "{}" : m.nv.info;
+    }
+
     @JavascriptInterface
     public String device() {
         return Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE;

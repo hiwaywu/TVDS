@@ -20,7 +20,7 @@ Every channel also carries a measured **tier**, so the grid can be read at a gla
 | `dead` | the playlist itself no longer answers |
 
 A local proxy handles the CORS and Referer problems that make public relays unplayable in a
-browser. The Android app is a 1.7 MB signed APK built with the SDK tools alone (no Gradle,
+browser. The Android app is a 7.2 MB signed APK built with the SDK tools alone (no Gradle,
 no Android Studio).
 
 **Full write-up, including every bug and its fix: [SOP.md](SOP.md).**
@@ -191,7 +191,8 @@ VLC is optional.
 
 ## Android phone & tablet app
 
-`release\tvapp.apk` — package `com.tvapp.player`, version 2.2, Android 5.0+, 1.7 MB (channel logos included).
+`release\tvapp.apk` — package `com.tvapp.player`, version 2.3, Android 6.0+, 7.2 MB (channel logos
+and the HEVC / Dolby player included).
 Copy it to the phone and tap it (allow *Install unknown apps*), or:
 
 ```powershell
@@ -237,6 +238,21 @@ link*. 🔒 on the left of the fullscreen picture locks the screen: controls, ge
 are ignored until *Tap to unlock*. **BACK** otherwise shrinks the player to a mini bar above
 the tab bar, and pressing **Home** while a channel plays pops it out into a picture-in-picture
 window (Android 8+). The screen stays on only while something is playing.
+
+**HEVC video and Dolby audio play in the app.** hls.js in the WebView cannot decode HEVC or
+AC-3 / E-AC-3 / MP2 audio, so those channels (marked `"play": "vlc"` in `channels.json`, today
+RTHK TV 33, National Geographic and Nick Jr.) — and any other channel whose codec hls.js rejects
+— play in a native player instead: Media3 ExoPlayer, which decodes HEVC with the phone's
+hardware decoder and Dolby / MP2 audio with Jellyfin's FFmpeg build. Its picture is a native view
+under the page; the page leaves the video area see-through and keeps its own controls, gestures,
+tabs and mini player on top, so it looks and behaves like every other channel. The Info tab
+shows which player and decoders are in use. Only if the phone has no decoder at all does the
+channel offer *Open in VLC*.
+
+The libraries are not committed. `android/fetch-libs.py` downloads the exact versions pinned in
+`android/libs.lock` (Media3 1.9.0, its AndroidX/Guava dependencies and the FFmpeg decoder,
+checked by SHA-256) into `android/libs/`; both build scripts run it on first use (needs Python 3
+and internet once). Media3 1.9 is why the app needs Android 6.0.
 
 The app works on its own from the bundled `channels.json` (streams are played directly). It
 also looks for the PC server at `http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`),

@@ -14,6 +14,8 @@ import android.util.Rational;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.graphics.Color;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -50,6 +52,7 @@ public class MainActivity extends Activity {
     private static final int BG = 0xFF08090E;      // page background
     private static final int BAR = 0xFF0B0C13;     // tab bar
     private WebView web;
+    NativeVideo nv;                                // HEVC / Dolby channels (see NativeVideo)
     private boolean immersive = false;
     boolean playing = false;
 
@@ -62,9 +65,15 @@ public class MainActivity extends Activity {
         w.setNavigationBarColor(BAR);
         w.getDecorView().setBackgroundColor(BG);
 
+        // root: [native video box, WebView]. The box only exists while a channel plays through
+        // NativeVideo; the page is drawn over it and leaves the video area see-through.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(BG);
         web = new WebView(this);
-        setContentView(web, new ViewGroup.LayoutParams(
+        root.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        nv = new NativeVideo(this, root, web);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -230,7 +239,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static String jsString(String s) {
+    /** The page only needs a transparent WebView while the native player is under it. */
+    void setPageTransparent(boolean on) {
+        if (web != null) web.setBackgroundColor(on ? Color.TRANSPARENT : BG);
+    }
+
+    static String jsString(String s) {
         StringBuilder b = new StringBuilder("\"");
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -314,6 +328,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        // the native player would keep playing behind the home screen; the page also stops it
+        // (appPause) and re-tunes on the way back
+        if (nv != null && !inPip()) nv.stop();
         js("window.appPause && window.appPause()");
         if (web != null) web.onPause();
     }
@@ -327,6 +344,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (nv != null) nv.stop();
         if (web != null) {
             web.loadUrl("about:blank");
             web.destroy();

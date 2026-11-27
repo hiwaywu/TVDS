@@ -29,6 +29,14 @@ Write-Host "sdk=$sdk build-tools=$btName"
 
 foreach ($p in @($bt, $jar, $javac)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
 
+# 0. native player libraries (Media3 ExoPlayer + FFmpeg audio decoder), pinned in libs.lock
+if (-not (Test-Path 'libs\jars') -or -not (Test-Path 'libs\jni')) {
+    & python fetch-libs.py
+    if ($LASTEXITCODE -ne 0) { throw 'fetch-libs.py failed (needs Python 3 and internet once)' }
+}
+$libJars = @(Get-ChildItem 'libs\jars' -Filter *.jar | ForEach-Object { $_.FullName })
+Write-Host "[0/7] libraries: $($libJars.Count) jars"
+
 # 1. assets: the page (index.html) lives here; catalogue, player and logos are shared with the
 #    other builds (logos + logos.json come from the Fire TV app, see firetv/tools/)
 New-Item -ItemType Directory -Force -Path 'assets' | Out-Null
@@ -59,7 +67,7 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
 # version code/name come from AndroidManifest.xml
 & (Join-Path $bt 'aapt2.exe') link -o $unsigned -I $jar `
     --manifest 'AndroidManifest.xml' -A 'assets' -R $resZip --auto-add-overlay `
-    --min-sdk-version 21 --target-sdk-version 34
+    --min-sdk-version 23 --target-sdk-version 34
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 Write-Host "[3/7] resources linked"
 
@@ -67,7 +75,8 @@ Write-Host "[3/7] resources linked"
 if (Test-Path 'classes') { Remove-Item 'classes' -Recurse -Force }
 New-Item -ItemType Directory -Force -Path 'classes' | Out-Null
 $srcs = @(Get-ChildItem 'src' -Recurse -Filter *.java | ForEach-Object { '"' + $_.FullName + '"' })
-$argLine = "-source 8 -target 8 -encoding UTF-8 -nowarn -classpath `"$jar`" -d `"$here\classes`" " + ($srcs -join ' ')
+$cp = (@($jar) + $libJars) -join ';'
+$argLine = "-source 8 -target 8 -encoding UTF-8 -nowarn -classpath `"$cp`" -d `"$here\classes`" " + ($srcs -join ' ')
 $proc = Start-Process -FilePath $javac -ArgumentList $argLine -Wait -PassThru -NoNewWindow
 if ($proc.ExitCode -ne 0) { throw 'javac failed' }
 Write-Host "[4/7] java compiled ($($srcs.Count) files)"
@@ -78,7 +87,8 @@ New-Item -ItemType Directory -Force -Path 'dexout' | Out-Null
 if (Test-Path 'classes.jar') { Remove-Item 'classes.jar' -Force }
 & $jarTool cf 'classes.jar' -C 'classes' .
 if ($LASTEXITCODE -ne 0) { throw 'jar failed' }
-& (Join-Path $bt 'd8.bat') --lib $jar --min-api 21 --output 'dexout' 'classes.jar'
+# our classes + every library jar; d8 writes classes2.dex... if it ever passes 64K methods
+& (Join-Path $bt 'd8.bat') --lib $jar --min-api 23 --output 'dexout' 'classes.jar' @libJars
 if ($LASTEXITCODE -ne 0) { throw 'd8 failed' }
 Write-Host "[5/7] dexed"
 
@@ -91,11 +101,18 @@ foreach ($e in @($zip.Entries | Where-Object { $_.FullName -like '*\*' })) {
     $src = $e.Open(); $dst = $fixed.Open(); $src.CopyTo($dst); $dst.Dispose(); $src.Dispose()
     $e.Delete()
 }
-$old = $zip.GetEntry('classes.dex')
-if ($old) { $old.Delete() }
-[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $here 'dexout\classes.dex'), 'classes.dex') | Out-Null
+foreach ($dex in @(Get-ChildItem 'dexout' -Filter 'classes*.dex')) {
+    $old = $zip.GetEntry($dex.Name)
+    if ($old) { $old.Delete() }
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $dex.FullName, $dex.Name) | Out-Null
+}
+# the FFmpeg decoder's native library, one per CPU type (entry names need forward slashes)
+foreach ($so in @(Get-ChildItem 'libs\jni' -Recurse -Filter *.so)) {
+    $entry = 'lib/' + $so.Directory.Name + '/' + $so.Name
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $so.FullName, $entry) | Out-Null
+}
 $zip.Dispose()
-Write-Host "[6/7] classes.dex added"
+Write-Host "[6/7] dex + native libraries added"
 
 # 7. align + sign
 if (Test-Path 'app-aligned.apk') { Remove-Item 'app-aligned.apk' -Force }

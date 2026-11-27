@@ -532,6 +532,14 @@ body.pip #player{display:flex !important;inset:0 !important;left:0 !important;ri
   height:auto !important;border-radius:0 !important;background:#000}
 body.pip #player .pv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 
+/* native player (HEVC / Dolby channels): the picture is a native view UNDER the WebView, so
+   while it plays the page turns see-through over the video area and keeps drawing on top */
+html.nvo,html.nvo body{background:transparent}
+html.nvo #app,html.nvo #tabs,html.nvo #glow{visibility:hidden}
+html.nvo #player,html.nvo #player .pv{background:transparent}
+html.nvo #player .pv video{visibility:hidden}
+html.nvo #player .pinfo{background:var(--bg)}
+
 /* option rows in the player sheets */
 .orow{display:flex;align-items:center;gap:14px;padding:11px 2px;min-height:60px}
 .orow + .orow{border-top:1px solid var(--line)}
@@ -868,7 +876,9 @@ const recList = () => S.recents.map(k => S.map[k]).filter(Boolean);
 const isFav = c => S.favs.indexOf(c.key) > -1;
 
 function qLabel(c){
-  if (c.play === 'vlc') return ['VLC', 'vlc'];
+  // HEVC / Dolby channels play in the native player when the app has one; only the plain
+  // browser build still needs VLC for them
+  if (c.play === 'vlc' && !(window.Android && window.Android.nvPlay)) return ['VLC', 'vlc'];
   if (c.status === 'dead') return ['OFF', 'off'];
   const h = c.height || 0;
   if (h >= 2160) return ['4K', 'k4'];
@@ -1226,11 +1236,13 @@ function sheet(html){
   $('#sheetBody').innerHTML = html;
   $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
   clearTimeout(ctlTimer);
+  syncNative();
 }
 function sheetClose(){
   $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
   const f = document.activeElement; if (f && f.blur) f.blur();
   if (S.cur) bumpCtl();
+  syncNative();
 }
 const sheetOpen = () => $('#sheet').classList.contains('on');
 
@@ -1274,6 +1286,7 @@ function trackNote(t){
   return t.name && trackName(t, 0, '') !== t.name ? t.name : '';
 }
 function curRes(){
+  if (S.nv){ const i = nvInfo(); return i.w ? i.w + '×' + i.h + (i.vbr > 0 ? ' · ' + (i.vbr / 1e6).toFixed(1) + ' Mbps' : '') : ''; }
   const L = curLevel();
   if (V.videoHeight) return V.videoWidth + '×' + V.videoHeight + (L && L.bitrate ? ' · ' + (L.bitrate / 1e6).toFixed(1) + ' Mbps' : '');
   return S.cur && S.cur.height ? S.cur.height + 'p' : '';
@@ -1295,11 +1308,18 @@ function playerSheet(){
   x += orow('<span class="sico c4">' + ico('cc') + '</span>', 'Audio & subtitles', aName + ' · subtitles ' + (sName === 'off' ? 'off' : sName),
             'data-act="tracks"', ico('right', 'chev'));
   x += orow('<span class="sico">' + ico('moon') + '</span>', 'Sleep timer', S.sleepAt ? sleepLeft() : 'Off', 'data-act="sleep"', ico('right', 'chev'));
-  x += orow('<span class="sico c5">' + ico('ext') + '</span>', 'Open in VLC', 'For channels this player cannot decode (HEVC, AC-3)', 'data-act="external"');
+  x += orow('<span class="sico c5">' + ico('ext') + '</span>', 'Open in VLC', 'Play this channel in the VLC app instead', 'data-act="external"');
   x += orow('<span class="sico c2">' + ico('link') + '</span>', 'Copy stream link', '', 'data-act="copyurl"');
   sheet(x);
 }
 function tracksSheet(){
+  if (S.nv){
+    const i = nvInfo();
+    sheet('<h3>Audio & subtitles</h3><p class="sub">' + esc(S.cur ? S.cur.name : '') + ' plays in the HEVC / Dolby player.</p><div class="shh">Audio</div>' +
+          orow(radio(true), i.amime ? mimeName(i.amime) : 'Default audio', 'Picked automatically: English first, then Cantonese') +
+          '<div class="shh">Subtitles</div>' + orow(radio(true), 'Off', 'Not available in this player'));
+    return;
+  }
   const h = S.hls;
   const auds = h && h.audioTracks ? h.audioTracks : [];
   const subs = h && h.subtitleTracks ? h.subtitleTracks : [];
@@ -1365,7 +1385,8 @@ function pushRecent(c){
    ========================================================================= */
 const PL = $('#player'), V = $('#v');
 const phoneLandscape = () => matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-Object.assign(S, { ptab: 'ch', locked: false, bright: null, volMax: 15, volLvl: -1, sleepAt: 0, sleepSel: '0', sleepTimer: null });
+const canNative = !!(N && N.nvPlay);
+Object.assign(S, { nv: false, nvPaused: false, nvForce: {}, ptab: 'ch', locked: false, bright: null, volMax: 15, volLvl: -1, sleepAt: 0, sleepSel: '0', sleepTimer: null });
 
 function zapTitle(tag){
   const t = decodeURIComponent(tag || 'all');
@@ -1382,6 +1403,28 @@ function zapFrom(tag){
   const l = S.all.filter(c => c.cat === t);
   return l.length ? l : S.all;
 }
+
+/* ---- native player bridge (NativeVideo.java) ---- */
+function nvInfo(){ try { return JSON.parse(nat('nvInfo') || '{}') || {}; } catch (e){ return {}; } }
+function isPaused(){ return S.nv ? S.nvPaused : V.paused; }
+function nvClass(){ document.documentElement.classList.toggle('nvo', !!S.nv && !S.mini); }
+// tell the native view where the page's video area is (physical px). It sits under the page,
+// except in the mini player and picture-in-picture where it is drawn on top.
+function syncNative(){
+  nvClass();
+  if (!S.nv) return;
+  const r = $('#pv').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const hide = S.mini && sheetOpen();
+  nat('nvRect', Math.round(r.left * d), Math.round(r.top * d),
+      hide ? 0 : Math.round(r.width * d), hide ? 0 : Math.round(r.height * d), !!(S.mini || S.inPip));
+}
+function syncNativeSoon(){ syncNative(); setTimeout(syncNative, 120); setTimeout(syncNative, 420); }
+addEventListener('resize', syncNativeSoon);
+if (window.ResizeObserver) new ResizeObserver(() => syncNative()).observe($('#pv'));
+const MIME = { 'video/hevc': 'HEVC', 'video/avc': 'H.264', 'video/mp4v-es': 'MPEG-4', 'audio/ac3': 'AC-3 (Dolby)',
+               'audio/eac3': 'E-AC-3 (Dolby)', 'audio/eac3-joc': 'E-AC-3 (Dolby)', 'audio/mpeg-L2': 'MP2',
+               'audio/mpeg': 'MP3', 'audio/mp4a-latm': 'AAC', 'audio/vnd.dts': 'DTS' };
+const mimeName = m => MIME[m] || (m ? m.split('/').pop().toUpperCase() : '');
 
 function tune(c, zap){
   if (!c) return;
@@ -1407,6 +1450,7 @@ function openPlayer(){
   document.body.classList.remove('has-mini');
   if (phoneLandscape()) setFs(true, true);
   showCtl();
+  syncNativeSoon();
 }
 function minimize(){
   if (!S.cur) return;
@@ -1420,6 +1464,7 @@ function minimize(){
   S.lockedPortrait = false;
   nat('setOrientation', 'auto');
   renderTab();
+  syncNativeSoon();
 }
 function expand(){ if (S.cur) openPlayer(); }
 function closePlayer(){
@@ -1446,6 +1491,7 @@ function setFs(on, byRotation){
   }
   if (!on){ closeDrawer(); unlock(true); resetBright(); }
   if (PL.classList.contains('open')) showCtl();
+  syncNativeSoon();
 }
 matchMedia('(orientation: landscape)').addEventListener('change', () => {
   if (!S.cur || S.mini || S.inPip) return;
@@ -1463,7 +1509,7 @@ function showCtl(){
 function bumpCtl(){
   clearTimeout(ctlTimer);
   ctlTimer = setTimeout(() => {
-    if (V.paused || sheetOpen() || $('#pdrawer').classList.contains('on') || PL.classList.contains('err')) return;
+    if (isPaused() || sheetOpen() || $('#pdrawer').classList.contains('on') || PL.classList.contains('err')) return;
     PL.classList.remove('ctl');
   }, 4000);
 }
@@ -1495,6 +1541,7 @@ function setAspect(v, quiet){
   P.aspect = v; savePrefs();
   V.style.objectFit = v;
   $$('.seg[data-pref="aspect"] button').forEach(b => b.classList.toggle('on', b.getAttribute('data-v') === v));
+  if (S.nv) nat('nvAspect', v);
   if (!quiet) toast(ASPECTS.filter(a => a[0] === v)[0][1]);
 }
 function cycleAspect(){
@@ -1595,7 +1642,19 @@ function curLevel(){
   if (!h || !h.levels || !h.levels.length) return null;
   return h.levels[h.currentLevel >= 0 ? h.currentLevel : (h.loadLevel >= 0 ? h.loadLevel : 0)] || null;
 }
+function nativeStats(){
+  const c = S.cur, i = nvInfo();
+  const sw = n => /ffmpeg|c2\.android|omx\.google/i.test(n || '');
+  const host = (c.url.match(/^https?:\/\/([^/:]+)/i) || [])[1] || '—';
+  return [['Resolution', i.w ? i.w + '×' + i.h : '—'], ['Bitrate', i.vbr > 0 ? (i.vbr / 1e6).toFixed(1) + ' Mbps' : '—'],
+          ['Video', i.vmime ? mimeName(i.vmime) + (i.vdec ? (sw(i.vdec) ? ' · software' : ' · hardware') : '') : '—'],
+          ['Audio', i.amime ? mimeName(i.amime) + (sw(i.adec) && /ac3|eac3|L2|dts/i.test(i.amime) ? ' · FFmpeg' : '') : 'none'],
+          ['Behind live', i.live > 0 ? (i.live / 1000).toFixed(1) + ' s' : '—'], ['Buffered', i.buf >= 0 ? (i.buf / 1000).toFixed(1) + ' s' : '—'],
+          ['Player', 'Native (HEVC / Dolby)'], ['Quality', P.quality === 'max' ? 'Best' : 'Auto'],
+          ['Source', (S.server && P.proxy ? 'PC · ' : '') + host]];
+}
 function statsHtml(){
+  if (S.nv) return nativeStats().map(x => '<div class="stat2"><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>').join('');
   const c = S.cur, h = S.hls, L = curLevel();
   const res = V.videoHeight ? V.videoWidth + '×' + V.videoHeight : (c.height ? c.height + 'p' : '—');
   const rate = L && L.bitrate ? (L.bitrate / 1e6).toFixed(1) + ' Mbps' : (c.mbps ? (+c.mbps).toFixed(1) + ' Mbps' : '—');
@@ -1613,6 +1672,15 @@ function statsHtml(){
 }
 function paintTech(){
   const c = S.cur; if (!c) return;
+  if (S.nv){
+    const i = nvInfo();
+    $('#pTech').textContent = [i.h ? i.h + 'p' : (c.height ? c.height + 'p' : ''), mimeName(i.vmime), mimeName(i.amime).replace(' (Dolby)', '')].filter(Boolean).join(' · ');
+    const st0 = $('#piStats'); if (st0) st0.innerHTML = statsHtml();
+    const behind = i.live > 30000;
+    $('#livePill').classList.toggle('behind', behind);
+    $('#livePill').innerHTML = '<i></i>' + (behind ? 'GO LIVE' : 'LIVE');
+    return;
+  }
   const h = S.hls, L = curLevel();
   const res = V.videoHeight ? V.videoHeight + 'p' : (c.height ? c.height + 'p' : '');
   const rate = L && L.bitrate ? (L.bitrate / 1e6).toFixed(1) + ' Mbps' : (c.mbps ? (+c.mbps).toFixed(1) + ' Mbps' : '');
@@ -1629,7 +1697,7 @@ function paintTech(){
 function audioInfo(c){
   const s = (c.audio || '').toLowerCase();
   if (/no audio|none/.test(s)) return ['No audio', 'bad'];
-  if (/ac-?3|ec-?3|mp2|dts/.test(s)) return [c.audio + ' · VLC', 'warn'];
+  if (/ac-?3|ec-?3|mp2|dts/.test(s)) return (window.Android && window.Android.nvPlay) ? [c.audio + ' (Dolby)', ''] : [c.audio + ' · VLC', 'warn'];
   if (c.audio) return [c.audio, ''];
   return null;
 }
@@ -1688,6 +1756,7 @@ function clearTimers(){
 function stopStream(){
   clearTimers();
   nat('setPlaying', false);
+  if (S.nv){ nat('nvStop'); S.nv = false; S.nvPaused = false; nvClass(); }
   if (S.hls){ try { S.hls.destroy(); } catch (e){} S.hls = null; }
   try { V.pause(); } catch (e){}
   V.removeAttribute('src');
@@ -1701,7 +1770,7 @@ function startPlay(c){
   setState('tuning', true);
   setState('buf', true);
   V.style.objectFit = P.aspect;
-  if (c.play === 'vlc'){ setState('buf', false); failed(c, 'codec'); return; }
+  if (c.play === 'vlc' && !canNative){ setState('buf', false); failed(c, 'codec'); return; }
   startStream(c);
 }
 function rebuild(c){
@@ -1758,8 +1827,49 @@ function applyCC(){
   $('#ccBtn').classList.toggle('on', S.ccIdx >= 0 && n > 0);
 }
 
+// HEVC video and AC-3 / E-AC-3 / MP2 audio: hls.js in the WebView cannot decode them, so these
+// channels play in the native player (Media3 ExoPlayer + FFmpeg audio) under the page instead.
+// Channels marked "vlc" in the catalogue go there directly; any other channel that hits a codec
+// error in hls.js is switched over for the rest of the session.
+function startNative(c){
+  S.nv = true; S.nvPaused = false;
+  nat('nvAspect', P.aspect);
+  nat('nvPlay', streamUrl(c), S.server && P.proxy ? '' : (c.referer || ''), P.quality === 'max');
+  syncNativeSoon();
+  clearInterval(S.watchdog);
+  let last = -1, advanced = Date.now();
+  S.watchdog = setInterval(() => {
+    if (!S.nv || S.cur !== c) return;
+    const i = nvInfo();
+    if (S.nvPaused || i.state === 'paused'){ advanced = Date.now(); return; }
+    if (i.state === 'playing' && i.pos !== last){ last = i.pos; advanced = Date.now(); S.retry = 0; return; }
+    if (Date.now() - advanced > 25000){ advanced = Date.now(); scheduleRetry(c, 'stalled'); }
+  }, 2000);
+}
+window.nvEvent = function(type, detail){
+  if (!S.nv || !S.cur) return;
+  const c = S.cur;
+  if (type === 'playing'){
+    S.nvPaused = false; S.retry = 0; clearTimeout(S.retryTimer); S.retryTimer = null;
+    setState('tuning', false); setState('buf', false); hideMsg(); paintPP(); paintTech(); bumpCtl();
+    nat('setPlaying', true);
+  } else if (type === 'buffering'){
+    if (!S.nvPaused) setState('buf', true);
+  } else if (type === 'paused'){
+    S.nvPaused = true; paintPP(); nat('setPlaying', false); if (!S.mini) showCtl();
+  } else if (type === 'size'){
+    paintTech();
+  } else if (type === 'error'){
+    console.log('NVERR ' + detail);
+    // a decoder this phone does not have will not appear on a retry
+    if (/DECOD|FORMAT_UNSUPPORTED|AUDIO_TRACK_INIT/.test(detail || '')){ setState('buf', false); S.nvFailed = true; failed(c, 'codec'); return; }
+    scheduleRetry(c, String(detail || 'error').replace(/^ERROR_CODE_/, '').toLowerCase().replace(/_/g, ' '));
+  }
+};
+
 function startStream(c){
   clearTimers();
+  if (canNative && (c.play === 'vlc' || S.nvForce[c.key])){ S.nvFailed = false; return startNative(c); }
   const src = streamUrl(c);
   if (window.Hls && Hls.isSupported()){
     const CFG = {
@@ -1805,7 +1915,10 @@ function startStream(c){
     h.on(Hls.Events.ERROR, (_, d) => {
       if (S.hls !== h || !d.fatal) return;
       console.log('HLSERR ' + d.details + ' ' + (d.type || ''));
-      if (/codec|incompatible|bufferAdd|bufferAppend/i.test(d.details || '')){ setState('buf', false); failed(c, 'codec'); return; }
+      if (/codec|incompatible|bufferAdd|bufferAppend/i.test(d.details || '')){
+        if (canNative && !S.nvForce[c.key]){ S.nvForce[c.key] = 1; console.log('codec error, switching to the native player'); rebuild(c); return; }
+        setState('buf', false); failed(c, 'codec'); return;
+      }
       if (d.type === Hls.ErrorTypes.MEDIA_ERROR && S.retry < 1){ S.retry++; h.recoverMediaError(); return; }
       scheduleRetry(c, d.details);
     });
@@ -1824,7 +1937,8 @@ function failed(c, why){
   const m = $('#pmsg');
   m.className = 'pmsg' + (codec ? ' vlc' : '');
   m.innerHTML = '<div class="eico">' + ico(codec ? 'ext' : 'warn') + '</div>' +
-    (codec ? '<h3>This channel needs VLC</h3><p>' + esc((c.pnote ? c.pnote + ' — ' : '') + 'the built-in player cannot decode this feed.') + '</p>'
+    (codec && canNative ? '<h3>This phone can\'t decode this channel</h3><p>' + esc((c.pnote ? c.pnote + ' — ' : '') + 'even the HEVC / Dolby player found no decoder for it. VLC may still play it.') + '</p>'
+     : codec ? '<h3>This channel needs VLC</h3><p>' + esc((c.pnote ? c.pnote + ' — ' : '') + 'the built-in player cannot decode this feed.') + '</p>'
            : '<h3>Channel unavailable</h3><p>The stream did not load (' + esc(why || 'error') + '). It may be off air right now.</p>') +
     '<div class="acts">' + (codec ? '<button class="btn pri" data-act="external">' + ico('ext') + 'Open in VLC</button>'
                                   : '<button class="btn pri" data-act="retry">' + ico('refresh') + 'Try again</button>') +
@@ -1836,7 +1950,7 @@ function failed(c, why){
 function hideMsg(){ setState('err', false); }
 
 function paintPP(){
-  const use = '<use href="#i-' + (V.paused ? 'play' : 'pause') + '"/>';
+  const use = '<use href="#i-' + (isPaused() ? 'play' : 'pause') + '"/>';
   $('#ppIco').innerHTML = use; $('#mpIco').innerHTML = use;
 }
 V.addEventListener('playing', () => {
@@ -1853,9 +1967,11 @@ V.addEventListener('error', () => { if (S.cur && !S.hls && V.getAttribute('src')
 function togglePlay(){
   if (!S.cur) return;
   if (PL.classList.contains('err')){ startPlay(S.cur); return; }
+  if (S.nv){ nat(S.nvPaused ? 'nvResume' : 'nvPause'); return; }
   if (V.paused) V.play().catch(() => {}); else V.pause();
 }
 function goLive(){
+  if (S.nv){ nat('nvLive'); return; }
   const h = S.hls;
   if (h && typeof h.liveSyncPosition === 'number' && isFinite(h.liveSyncPosition)) V.currentTime = h.liveSyncPosition;
   if (V.paused) V.play().catch(() => {});
@@ -2009,7 +2125,7 @@ document.addEventListener('click', e => {
       P[pref] = v; savePrefs();
       $$('.seg[data-pref="' + pref + '"] button').forEach(b => b.classList.toggle('on', b.getAttribute('data-v') === v));
       if (pref === 'aspect') setAspect(v, true);
-      if (pref === 'quality') applyQuality();
+      if (pref === 'quality'){ applyQuality(); if (S.nv && before !== v && S.cur) startPlay(S.cur); }
       if (pref === 'buffer' && before !== v && S.cur) startPlay(S.cur);
       if (S.tab === 'settings') renderSettings();
     } else if (sg.dataset.track === 'sub'){
@@ -2280,10 +2396,11 @@ window.tvKey = function(k){
 window.appPip = function(on){
   S.inPip = !!on;
   document.body.classList.toggle('pip', S.inPip);
+  syncNativeSoon();
   if (!on && S.cur && phoneLandscape() && !S.mini) setFs(true, true);
 };
 window.appPause = function(){
-  if (S.cur && !S.inPip && S.hls){ S.resume = true; stopStream(); }
+  if (S.cur && !S.inPip && (S.hls || S.nv)){ S.resume = true; stopStream(); }
 };
 window.appResume = function(){
   if (S.resume && S.cur){ S.resume = false; startPlay(S.cur); }
