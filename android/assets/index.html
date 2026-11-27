@@ -1115,10 +1115,10 @@ function renderGuide(){
   $('#gNowBtn').classList.toggle('hidden', !S.epg);
   const box = $('#gWrap');
   if (!S.epg){
-    box.innerHTML = S.serverState === 'probing'
-      ? emptyState('guide', 'Looking for listings…', 'Checking for the TV server on your network.')
-      : emptyState('pc', 'TV guide is off', 'Programme listings come from the TV app on your PC. Start tvapp.exe on the same Wi-Fi, then tap Retry.',
-                   '<button class="btn acc" data-act="reconnect">' + ico('refresh') + 'Retry</button>');
+    box.innerHTML = !S.epgFailed
+      ? emptyState('guide', 'Loading the TV guide…', 'Fetching today\'s listings.')
+      : emptyState('guide', 'TV guide unavailable', 'The listings could not be downloaded. Check your internet connection, then tap Retry.',
+                   '<button class="btn acc" data-act="reloadguide">' + ico('refresh') + 'Retry</button>');
     return;
   }
   const t = nowS();
@@ -1196,13 +1196,20 @@ function renderSettings(){
        S.recents.length + ' in history</small></div></div>' +
        '</div></div>';
 
+  const gsrc = { pc: 'From your PC', online: 'Online guide', cache: 'Saved guide (offline)' }[S.epgSrc] || (S.epgFailed ? 'Not available' : 'Loading…');
+  h += '<div class="sgroup"><h3>TV guide</h3><div class="scard">' +
+       '<div class="srow tap" data-act="reloadguide"><span class="sico c2">' + ico('guide') + '</span><div class="stx"><b>' + gsrc + '</b><small>' +
+       (S.epg ? 'English listings for ' + guideN + ' of ' + S.all.filter(c => !c.imp).length + ' channels · updated ' + ago(S.epgAt) + ' · tap to refresh'
+              : 'English listings, rebuilt every 6 hours · tap to retry') +
+       '</small></div>' + ico('refresh', 'chev') + '</div></div></div>';
+
   h += '<div class="sgroup"><h3>PC server</h3><div class="scard">' +
        '<div class="srow tap" data-act="server"><span class="sico c3">' + ico('pc') + '</span><div class="stx"><b>' +
        (S.server ? esc(S.server.replace(/^https?:\/\//, '')) : 'Not connected') + '</b><small>' +
-       (S.server ? 'Live catalogue' + (guideN ? ' · guide for ' + guideN + ' channels' : ' · guide loading') : 'Run tvapp.exe on your PC for the TV guide. Tap to set its address.') +
+       (S.server ? 'Live catalogue and stream proxy' : 'Optional: tvapp.exe on your PC adds a stream proxy and your own guide tweaks. Tap to set its address.') +
        '</small></div>' + ico('right', 'chev') + '</div>' +
        '<div class="srow"><span class="sico c4">' + ico('link') + '</span><div class="stx"><b>Stream through PC</b><small>Use the PC proxy when connected (fixes feeds that need a referer)</small></div>' + sw('proxy') + '</div>' +
-       '<div class="srow tap" data-act="reconnect"><span class="sico">' + ico('refresh') + '</span><div class="stx"><b>Reconnect</b><small>Look for the PC again and refresh the guide</small></div></div>' +
+       '<div class="srow tap" data-act="reconnect"><span class="sico">' + ico('refresh') + '</span><div class="stx"><b>Reconnect</b><small>Look for the PC again</small></div></div>' +
        '</div></div>';
 
   h += '<div class="sgroup"><h3>About</h3><div class="scard">' +
@@ -1235,7 +1242,7 @@ function importSheet(){
         (S.imported.length ? '<div class="shbtns"><button class="btn danger wide" data-act="impclear">' + ico('del') + 'Remove ' + S.imported.length + ' imported channels</button></div>' : ''));
 }
 function serverSheet(){
-  sheet('<h3>PC server</h3><p class="sub">The TV app on your PC (tvapp.exe or server.py) adds the programme guide and a stream proxy. Enter its address if it is not found automatically.</p>' +
+  sheet('<h3>PC server</h3><p class="sub">The TV app on your PC (tvapp.exe or server.py) is optional. It adds a stream proxy and uses your own guide timing tweaks. Enter its address if it is not found automatically.</p>' +
         '<input class="field" id="srvUrl" type="url" placeholder="192.168.1.15:8777" value="' + esc(P.server || (S.server || '').replace(/^https?:\/\//, '')) + '" autocomplete="off" spellcheck="false">' +
         '<div class="shbtns"><button class="btn acc" data-act="srvsave">Connect</button><button class="btn" data-act="sheetclose">Cancel</button></div>');
 }
@@ -1564,7 +1571,7 @@ function ptabHtml(){
     const list = progs.filter(p => p[1] > t).slice(0, 16);
     if (!list.length){
       return emptyState('guide', 'No schedule', S.server ? 'There are no listings for this channel.'
-                                                         : 'Listings come from the TV app on your PC. Connect it in Settings → PC server.');
+                                                         : (S.epg ? 'There are no listings for this channel.' : 'The TV guide has not loaded yet.'));
     }
     let day = new Date(t * 1000).toDateString();
     return list.map(p => {
@@ -2054,6 +2061,7 @@ document.addEventListener('click', e => {
     case 'clearq': e.preventDefault(); S.q = ''; $('#q').value = ''; renderLive(); break;
     case 'gnow': guideNow(); break;
     case 'reconnect': connect(true); break;
+    case 'reloadguide': toast('Updating the TV guide…'); loadEpg(true); break;
     case 'import': importSheet(); break;
     case 'server': serverSheet(); break;
     case 'clearrec': S.recents = []; LS.set('recents', []); toast('History cleared'); renderSettings(); break;
@@ -2169,9 +2177,11 @@ function connect(manual){
   return firstOk(cands.map(b => xget(b + '/api/channels', 2500).then(t => ({ b: b, t: t })))).then(hit => {
     if (seq !== connectSeq) return;
     if (!hit){
-      S.server = null; S.serverState = 'none'; S.epg = null;
+      S.server = null; S.serverState = 'none';
+      if (S.epgSrc === 'pc') S.epg = null;                  // the PC's guide went with it
       if (manual) toast('PC server not found');
       refreshLists();
+      loadEpg(manual);
       return;
     }
     S.server = hit.b; S.serverState = 'ok';
@@ -2184,14 +2194,49 @@ function connect(manual){
     loadEpg();
   });
 }
-function loadEpg(){
-  if (!S.server) return;
-  xget(S.server + '/api/epg?full=1', 20000).then(t => {
+/* TV guide: the PC's own when it is connected (it carries your Sync tweaks), otherwise the
+   English guide that GitHub rebuilds every 6 hours (make_guide.py + .github/workflows/guide.yml).
+   The last download is kept, so the guide still shows offline. */
+const GUIDE_URL = 'https://raw.githubusercontent.com/hiwaywu/TVDS/guide/guide.json';
+function useGuide(j, src, quiet){
+  if (!j || !j.channels || !Object.keys(j.channels).length) return false;
+  S.epg = j.channels; S.epgSrc = src; S.epgAt = j.generated || Math.floor(Date.now() / 1000);
+  S.epgFailed = false;
+  if (!quiet){ refreshLists(); paintTitle(); }
+  return true;
+}
+function cachedGuide(){
+  try {
+    const j = JSON.parse(localStorage.getItem('tvm.guide') || 'null');
+    if (j && j.generated && Date.now() / 1000 - j.generated < 2 * 86400) useGuide(j, 'cache', true);
+  } catch (e){}
+}
+function loadOnlineGuide(manual){
+  S.epgLoading = true;
+  return xget(GUIDE_URL, 20000).then(t => {
+    S.epgLoading = false;
+    if (S.epgSrc === 'pc' && S.server) return;            // the PC answered in the meantime
     const j = JSON.parse(t);
-    S.epg = j.channels || {};
-    refreshLists();
-    paintTitle();
-  }).catch(() => {});
+    if (useGuide(j, 'online')){
+      try { localStorage.setItem('tvm.guide', t); } catch (e){}
+      if (manual) toast('TV guide updated');
+    }
+  }).catch(() => {
+    S.epgLoading = false;
+    if (!S.epg) S.epgFailed = true;
+    if (manual) toast(S.epg ? 'Offline · showing the saved guide' : 'Could not load the TV guide');
+    if (S.tab === 'guide' || S.tab === 'settings') renderTab();
+  });
+}
+function loadEpg(manual){
+  if (!S.server) return loadOnlineGuide(manual);
+  return xget(S.server + '/api/epg?full=1', 20000).then(t => {
+    if (!useGuide(JSON.parse(t), 'pc')) return loadOnlineGuide(manual);   // PC has no listings yet
+  }).catch(() => loadOnlineGuide(manual));
+}
+function ago(ts){
+  const m = Math.round((Date.now() / 1000 - ts) / 60);
+  return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
 }
 setInterval(loadEpg, 15 * 60 * 1000);
 setInterval(() => {
@@ -2260,6 +2305,7 @@ document.addEventListener('keydown', e => {
    ========================================================================= */
 function boot(){
   build();
+  cachedGuide();
   const last = recList()[0];
   if (last) document.documentElement.style.setProperty('--gc', last.col);
   setTab('home');

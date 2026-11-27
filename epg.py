@@ -53,6 +53,22 @@ SOURCES2 = {
 TAG_COUNTRY = {"US": "US", "US-LOCAL": "US", "US-SPORT": "US",
                "GB": "GB", "CA": "CA", "HK": "HK"}
 
+# ---- English listings
+# epg.pw and epgshare01 carry the Hong Kong channels in Chinese only. TVB (its myTV SUPER
+# guide API) and RTHK (its English timetable page) publish English titles for their own
+# channels, so those are fetched directly into en-HK.json. guide_map.json pins each channel
+# to the "<name> (English guide)" entry; if a fetch fails the pin finds nothing and the
+# Chinese listing is used as before.
+EN_TVB = {"J": "TVB Jade", "C": "TVB News", "P": "TVB Pearl"}       # myTV SUPER network codes
+EN_RTHK = {"tv31": "RTHK TV 31", "tv32": "RTHK TV 32", "tv33": "RTHK TV 33"}
+EN_SUFFIX = " (English guide)"
+HKT = 8 * 3600                    # Hong Kong time, no DST
+
+# Streaming-only (FAST) channels such as NBC News NOW, Bloomberg Originals and BBC Food have
+# no cable listing at all. i.mjh.nz republishes the Samsung TV Plus guide as XMLTV; it is
+# indexed after everything else, so it only fills names no other source has.
+FAST_SOURCES = {"US": "https://i.mjh.nz/SamsungTVPlus/us.xml.gz"}
+
 WINDOW_BACK = 6 * 3600          # keep programmes that started up to 6 h ago
 WINDOW_FWD = 36 * 3600          # and up to 36 h ahead
 
@@ -81,6 +97,7 @@ ALIASES = {
     "cbs news new york": ["wcbs", "cbs news new york"],
     "news 12 new york": ["news 12", "news12"],
     # US cable: the guide spells several of these with a prefix or without the spaces
+    "hgtv": ["home and garden television"],
     "e!": ["e! entertainment television"],
     "hbo 2": ["hbo2"],
     "hbo family": ["hbo family"],
@@ -226,6 +243,87 @@ def build(cc, path, gzipped=False):
     return {"country": cc, "built": int(now), "channels": names, "programmes": progs}
 
 
+def _get(url, timeout=30):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def _clean_en(title):
+    """'Good Morning Hong Kong[Can] and Traffic Report[Can]' -> without the language /
+    rating tags ([Can], [Eng/Can], [PG]); the title itself stays as published."""
+    t = re.sub(r"\[[^\]]{1,14}\]", "", title or "")
+    return re.sub(r"\s{2,}", " ", t).strip()
+
+
+def _rows_from_starts(starts, lo, hi, last_len=1800):
+    """[(start, title)] sorted -> [[start, stop, title]]: each show runs until the next one
+    starts, back-to-back segments of the same show are joined into one block."""
+    starts = sorted(s for s in starts if s[1])
+    rows = []
+    for i, (t, title) in enumerate(starts):
+        stop = starts[i + 1][0] if i + 1 < len(starts) else t + last_len
+        if stop <= t:
+            continue
+        if rows and rows[-1][2] == title and rows[-1][1] == t:
+            rows[-1][1] = stop
+        else:
+            rows.append([t, stop, title])
+    return [r for r in rows if r[0] <= hi and r[1] >= lo]
+
+
+def build_english_hk(verbose=True):
+    """English listings for TVB (myTV SUPER) and RTHK, in the same shape build() writes."""
+    import html as _html
+    now = time.time()
+    lo, hi = now - WINDOW_BACK, now + WINDOW_FWD
+    names, progs = {}, {}
+    day = lambda off: time.strftime("%Y%m%d", time.gmtime(now + HKT + off * 86400))
+
+    for code, name in EN_TVB.items():
+        try:
+            raw = json.loads(_get("https://content-api.mytvsuper.com/v1/epg?network_code=%s"
+                                  "&from=%s&to=%s&platform=web" % (code, day(-1), day(2))))
+        except Exception as exc:
+            if verbose:
+                print("  %-8s myTV SUPER %s failed: %s" % ("EN-HK", code, str(exc)[:60]))
+            continue
+        starts = []
+        for blk in raw or []:
+            for item in blk.get("item") or []:
+                for e in item.get("epg") or []:
+                    try:
+                        t = calendar.timegm(time.strptime(e["start_datetime"], "%Y-%m-%d %H:%M:%S")) - HKT
+                    except Exception:
+                        continue
+                    starts.append((t, _clean_en(e.get("programme_title_en") or e.get("programme_title_tc"))))
+        rows = _rows_from_starts(starts, lo, hi)
+        if rows:
+            names["en.tvb." + code] = [name + EN_SUFFIX]
+            progs["en.tvb." + code] = rows
+
+    for slug, name in EN_RTHK.items():
+        try:
+            page = _get("https://www.rthk.hk/timetable/%s?lang=en" % slug).decode("utf-8", "replace")
+        except Exception as exc:
+            if verbose:
+                print("  %-8s RTHK %s failed: %s" % ("EN-HK", slug, str(exc)[:60]))
+            continue
+        starts = []
+        # one block per show: data-startTime="<epoch>" ... class="shTitle" ... <a title="Title">
+        for chunk in page.split('data-startTime="')[1:]:
+            m = re.match(r"(\d+)\"", chunk)
+            t = re.search(r'class="shTitle".*?<a title="([^"]*)"', chunk, re.S)
+            if m and t:
+                starts.append((int(m.group(1)), _html.unescape(t.group(1)).strip()))
+        rows = _rows_from_starts(starts, lo, hi)
+        if rows:
+            names["en.rthk." + slug] = [name + EN_SUFFIX]
+            progs["en.rthk." + slug] = rows
+
+    return {"country": "HK", "built": int(now), "channels": names, "programmes": progs}
+
+
 def _merge(dst, src):
     """Fold one index into another, keeping the first (better) source for a given id."""
     for cid, names in src["channels"].items():
@@ -288,6 +386,44 @@ def refresh(only=None, verbose=True):
             print("  %-8s %6.1f MB -> %d channels, %d programmes (%.0fs)" % (
                 cc, size / 1e6, len(idx["channels"]),
                 sum(len(v) for v in idx["programmes"].values()), time.time() - t0))
+
+    # English titles for the Hong Kong channels (TVB + RTHK publish their own)
+    if not only or "HK" in only:
+        t0 = time.time()
+        idx = build_english_hk(verbose)
+        if idx["channels"]:
+            with open(os.path.join(CACHE, "en-HK.json"), "w", encoding="utf-8") as fh:
+                json.dump(idx, fh, ensure_ascii=False, separators=(",", ":"))
+            out["EN-HK"] = idx
+        if verbose:
+            print("  %-8s %-8s -> %d channels, %d programmes (%.0fs)" % (
+                "EN-HK", "api", len(idx["channels"]),
+                sum(len(v) for v in idx["programmes"].values()), time.time() - t0))
+
+    # streaming-only channels, last so they never override a real listing
+    for cc, url in FAST_SOURCES.items():
+        if only and cc not in only:
+            continue
+        path = os.path.join(CACHE, "fast-" + cc + ".xml.gz")
+        try:
+            size = fetch(url, path)
+        except Exception as exc:
+            if verbose:
+                print("  %-8s download failed: %s" % ("FAST-" + cc, str(exc)[:60]))
+            continue
+        t0 = time.time()
+        idx = build(cc, path, gzipped=True)
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        with open(os.path.join(CACHE, "fast-" + cc + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(idx, fh, ensure_ascii=False, separators=(",", ":"))
+        out["FAST-" + cc] = idx
+        if verbose:
+            print("  %-8s %6.1f MB -> %d channels, %d programmes (%.0fs)" % (
+                "FAST-" + cc, size / 1e6, len(idx["channels"]),
+                sum(len(v) for v in idx["programmes"].values()), time.time() - t0))
     return out
 
 
@@ -301,8 +437,11 @@ def load():
     if not os.path.isdir(CACHE):
         return idx
 
+    # English HK guides, then epgshare01, then epg.pw, and the FAST guide only fills gaps
+    rank = {"en-": 0, "share-": 1, "pw-": 2, "fast-": 3}
+
     def priority(fn):
-        return (0 if fn.startswith("share-") else 1, fn)
+        return (next((v for k, v in rank.items() if fn.startswith(k)), 2), fn)
 
     for fn in sorted(os.listdir(CACHE), key=priority):
         if not fn.endswith(".json"):
@@ -422,7 +561,7 @@ def _strict_eq(a, b):
     return True
 
 
-def guide(channels, idx=None, full=False, hidden=None):
+def guide(channels, idx=None, full=False, hidden=None, ahead=6 * 3600, cap=40):
     """channels: [(group, name)] -> {name: {now, next, src, matched, progs?}}
 
     Matching is deliberately strict: a channel only takes listings whose display name is
@@ -437,7 +576,7 @@ def guide(channels, idx=None, full=False, hidden=None):
     idx = idx if idx is not None else load()
     now = time.time()
     lo = now - 3600
-    hi = now + 6 * 3600
+    hi = now + ahead
     pins = load_map()
     country_pins = load_country_pins()
     offsets = load_offsets()
@@ -509,7 +648,7 @@ def guide(channels, idx=None, full=False, hidden=None):
             "next": {"title": nxt[2], "start": nxt[0], "stop": nxt[1]} if nxt else None,
         }
         if full:
-            rec["progs"] = [[r[0], r[1], r[2]] for r in rows if r[1] > lo and r[0] < hi][:40]
+            rec["progs"] = [[r[0], r[1], r[2]] for r in rows if r[1] > lo and r[0] < hi][:cap]
         out[name] = rec
     return out
 

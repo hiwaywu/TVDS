@@ -142,24 +142,45 @@ a 4-hour time ruler across the top, programme blocks on each row with the curren
 highlighted. Click any block to tune that channel; **Now** scrolls back to the present. The
 playing channel's current programme also shows in the bottom bar.
 
-Listings come from public XMLTV dumps (epgshare01 provider rips first, epg.pw as the
-per-country fallback: CA / US / GB / HK). `epg.py` streams them with `iterparse`, keeps a
-36-hour window and writes compact JSON indexes; the server refreshes them in the background
-once a day and serves `/api/epg`.
+Listings are English throughout. Sources, best first:
+
+| Source | Covers |
+|---|---|
+| **myTV SUPER** (TVB's own guide API) and **RTHK's English timetable** | TVB Jade (and Jade North America), TVB News, TVB Pearl, RTHK TV 31/32/33: English titles instead of the Chinese ones the XMLTV dumps carry |
+| **epgshare01** provider rips | US, US locals, US sports, UK, Canada, Hong Kong |
+| **epg.pw** | the same countries, as a fallback |
+| **i.mjh.nz** Samsung TV Plus guide | streaming-only channels with no cable listing: NBC News NOW, Bloomberg Originals, BBC Food, BBC Home & Garden. Used last, so it only fills gaps |
+
+`epg.py` streams the XMLTV files with `iterparse`, keeps a 36-hour window and writes compact
+JSON indexes; the server refreshes them in the background once a day and serves `/api/epg`.
+The English Hong Kong entries are pinned in `guide_map.json`; if TVB or RTHK is unreachable the
+pin finds nothing and the Chinese listing is used as before.
 
 ```powershell
-python epg.py --refresh                 # rebuild the indexes now (~220 MB download, 14 s)
+python epg.py --refresh                 # rebuild the indexes now (~330 MB download, ~80 s)
 python epg.py --query "CNN"             # what the index says for a channel
+python make_guide.py --out guide.json   # the compact file the phone app downloads
 ```
+
+**Online guide for the apps.** `.github/workflows/guide.yml` runs `epg.py --refresh` and
+`make_guide.py` every 6 hours on GitHub and force-pushes the result to the `guide` branch
+(one commit, replaced each run). The phone app downloads
+`https://raw.githubusercontent.com/hiwaywu/TVDS/guide/guide.json` (140 KB, 28 KB compressed:
+1 hour back, 30 hours ahead), so it has a guide without the PC; it keeps the last copy for
+offline use and prefers the PC's own guide when the PC is connected. Run the workflow by hand
+from the Actions tab (*TV guide* → *Run workflow*).
+
+Coverage of the 79 shipping channels: **76**. No English listing exists for HOY TV 77, HOY
+Info 78 (their own guide is Chinese only) and Sky News Weather. ViuTV's listing is English
+except for a few local shows.
 
 Matching is strict and country-aware: a channel only takes a listing whose display name is
 its own name (bar an `HD`/`East` suffix), an explicit alias, or a pin in `guide_map.json`
 (its `@country` block moves a channel such as Sky News into the UK file). Loose substring
 matching is never used — a wrong schedule is worse than no schedule.
 
-Coverage is **110 of 117** channels: New York 3/3, US Cable 63/69, Sports 15/15, News 13/14,
-UK 5/7, Canada 8/9. Relay-only feeds and FAST channels with no published schedule show
-`no guide listings` — the guide never invents a programme.
+Channels with no published schedule show `no guide listings` — the guide never invents a
+programme.
 
 Every row also prints what the channel measured (`1080p · 4.7 Mbps · 0.4 s start`) and a
 tier dot: green `hq`, blue `ok`, amber `low`, red `offline`. **HQ only** (`h`) keeps the grid
@@ -170,7 +191,7 @@ VLC is optional.
 
 ## Android phone & tablet app
 
-`release\tvapp.apk` — package `com.tvapp.player`, version 2.1, Android 5.0+, 1.7 MB (channel logos included).
+`release\tvapp.apk` — package `com.tvapp.player`, version 2.2, Android 5.0+, 1.7 MB (channel logos included).
 Copy it to the phone and tap it (allow *Install unknown apps*), or:
 
 ```powershell
@@ -189,7 +210,7 @@ A touch UI built like a modern IPTV app, in portrait and landscape:
 |---|---|
 | **Home** | a swipeable hero (continue watching, favourites, top pick per category), then rows of channel cards per category with the show on air and its progress |
 | **Live TV** | search (channel, category, number or show), category chips, every channel with its logo, number, FHD/HD badge and what is on now; ☆ pins it |
-| **Guide** | a scrollable timeline of the next 6 hours with a live "now" line (needs the PC server, see below) |
+| **Guide** | a scrollable English timeline of the next 6 hours with a live "now" line, downloaded from GitHub (no PC needed, see *TV guide* above) |
 | **Favourites** | the pinned channels |
 | **Settings** | quality (Best / Auto), buffer (Live / Smooth / Deep), picture (Fit / Zoom / Stretch), captions, offline channels, M3U / stream import, PC server address |
 
@@ -220,7 +241,8 @@ window (Android 8+). The screen stays on only while something is playing.
 The app works on its own from the bundled `channels.json` (streams are played directly). It
 also looks for the PC server at `http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`),
 `http://192.168.1.15:8777`, and any address entered in *Settings → PC server*; when one answers,
-it takes the live catalogue, the TV guide and the stream proxy from it. To serve the LAN the
+it takes the live catalogue, the stream proxy and the PC's own guide (with your *Sync* tweaks)
+from it. The PC is optional: without it the app uses the online guide. To serve the LAN the
 proxy must listen beyond localhost:
 
 ```powershell

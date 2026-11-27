@@ -1,0 +1,44 @@
+# Builds the TV guide every 6 hours and publishes it on the `guide` branch as guide.json,
+# so the phone app has listings without the PC server:
+#   https://raw.githubusercontent.com/hiwaywu/TVDS/guide/guide.json
+# The branch holds a single commit that is replaced on every run, so the repo does not grow.
+name: TV guide
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guide
+  cancel-in-progress: true
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download listings
+        run: TVDS_EPG_CACHE="$RUNNER_TEMP/epg" python3 epg.py --refresh
+
+      - name: Build guide.json
+        run: TVDS_EPG_CACHE="$RUNNER_TEMP/epg" python3 make_guide.py --out "$RUNNER_TEMP/out/guide.json"
+
+      - name: Publish to the guide branch
+        working-directory: ${{ runner.temp }}/out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s\n' "TV guide for the TVDS apps, rebuilt every 6 hours by .github/workflows/guide.yml on main." \
+            "Do not commit here: every run replaces this branch." > README.md
+          git init -q -b guide
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add guide.json README.md
+          git commit -q -m "guide $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" guide
