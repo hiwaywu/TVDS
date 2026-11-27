@@ -20,7 +20,7 @@ Every channel also carries a measured **tier**, so the grid can be read at a gla
 | `dead` | the playlist itself no longer answers |
 
 A local proxy handles the CORS and Referer problems that make public relays unplayable in a
-browser. The Android app is a 0.15 MB signed APK built with the SDK tools alone (no Gradle,
+browser. The Android app is a 1.7 MB signed APK built with the SDK tools alone (no Gradle,
 no Android Studio).
 
 **Full write-up, including every bug and its fix: [SOP.md](SOP.md).**
@@ -168,30 +168,46 @@ to the `hq` set.
 Requirements: Python 3.8+ on PATH, and a browser with hls.js support (any Chromium/Firefox).
 VLC is optional.
 
-## Android / Fire TV
+## Android phone & tablet app
+
+`release\tvapp.apk` — package `com.tvapp.player`, Android 5.0+, 1.7 MB (channel logos included).
+Copy it to the phone and tap it (allow *Install unknown apps*), or:
 
 ```powershell
-adb connect 192.168.1.4:5555          # Fire TV: enable ADB debugging in Settings > My Fire TV
 adb install -r release\tvapp.apk
 ```
 
-Or copy `release\tvapp.apk` to the phone and tap it (allow *Install unknown apps*).
-Android 5.0+, 0.16 MB, package `com.tvapp.player`.
+> **Upgrading from 1.x:** the `release\tvapp.apk` for 2.0 was built on another machine, so its
+> debug key differs from 1.x and Android refuses to install it over the old app ("App not
+> installed"). Either uninstall the old **TV** app first (`adb uninstall com.tvapp.player`), or
+> rebuild with `build-apk.ps1` on the PC that built 1.x: it reuses that `debug.keystore` and
+> upgrades in place.
 
-The same APK is the phone build, the tablet build and the TV build: it declares
-`LEANBACK_LAUNCHER` (so it appears on the Fire TV home row), does not require a touchscreen,
-and `MainActivity` forwards the remote to the page — **D-pad** moves the guide selection and
-zaps channels, **OK** plays/pauses, **left/right** rewinds 30 s / returns to live, **BACK**
-goes back to the guide instead of quitting, **MENU** toggles *HQ only*.
+A touch UI built like a modern IPTV app, in portrait and landscape:
 
-On the Fire TV the app gives you the full experience by talking to the PC first: it probes
-`http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`) and then
-`http://192.168.1.15:8777` (the LAN address, set in `MainActivity.SERVERS`). If neither
-answers it falls back to the bundled `channels.json` + direct streams, which plays but has no
-guide. To serve the LAN you need the proxy listening beyond localhost:
+| Tab | What it shows |
+|---|---|
+| **Home** | a swipeable hero (continue watching, favourites, top pick per category), then rows of channel cards per category with the show on air and its progress |
+| **Live TV** | search (channel, category, number or show), category chips, every channel with its logo, number, FHD/HD badge and what is on now; ☆ pins it |
+| **Guide** | a scrollable timeline of the next 6 hours with a live "now" line (needs the PC server, see below) |
+| **Favourites** | the pinned channels |
+| **Settings** | quality (Best / Auto), buffer (Live / Smooth / Deep), picture (Fit / Zoom / Stretch), captions, offline channels, M3U / stream import, PC server address |
+
+The player opens over the list: picture on top, the programme with its progress and *up next*
+below, then the rest of the list you came from. **Swipe left/right** on the picture to change
+channel, **rotate** (or tap ⛶) for fullscreen with a channel drawer, **BACK** shrinks it to a
+mini player above the tab bar so you can keep browsing, and pressing **Home** while a channel
+plays pops it out into a picture-in-picture window (Android 8+). Channels that need HEVC/AC-3
+show an *Open in VLC* card. The screen stays on only while something is playing.
+
+The app works on its own from the bundled `channels.json` (streams are played directly). It
+also looks for the PC server at `http://127.0.0.1:8777` (works over `adb reverse tcp:8777 tcp:8777`),
+`http://192.168.1.15:8777`, and any address entered in *Settings → PC server*; when one answers,
+it takes the live catalogue, the TV guide and the stream proxy from it. To serve the LAN the
+proxy must listen beyond localhost:
 
 ```powershell
-python server.py --host 0.0.0.0     # the TV can then load http://<pc-ip>:8777/
+python server.py --host 0.0.0.0
 ```
 
 Deep link straight into a stream:
@@ -200,13 +216,17 @@ Deep link straight into a stream:
 adb shell am start -n com.tvapp.player/.MainActivity --es play "https://.../index.m3u8"
 ```
 
-Rebuild the APK after changing the channel list (it embeds `channels.json`):
+Rebuild after changing the channel list or the page (`android/assets/index.html`); the
+script copies `channels.json`, `hls.min.js` and the Fire TV logos in, then writes
+`release\tvapp.apk`:
 
 ```powershell
 cd android
 powershell -ExecutionPolicy Bypass -File .\build-apk.ps1     # needs JDK 21 + Android SDK
-copy .\tvapp.apk ..\release\tvapp.apk -Force
+./build-apk.sh                                              # same thing on Linux / macOS
 ```
+
+`python make-icons.py res` redraws the launcher icon (legacy PNGs + the Android 8+ adaptive icon).
 
 ## Updating the channel list â€” one command
 
