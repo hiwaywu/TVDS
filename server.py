@@ -380,19 +380,21 @@ def purge_recordings():
 
 
 def start_epg_refresh():
-    """Pull and index the XMLTV files in the background if they are stale or missing."""
+    """Pull and index the XMLTV files in the background on startup and periodically if stale."""
     def worker():
-        mod = epg_module()
-        if not mod:
-            return
-        try:
-            age = mod.index_age()
-            if age is None or age > _EPG_MAX_AGE:
-                mod.refresh(verbose=False)
-                with _EPG_LOCK:
-                    _EPG_TS = 0.0           # force the next request to recompute
-        except Exception:
-            pass
+        global _EPG_TS
+        while True:
+            mod = epg_module()
+            if mod:
+                try:
+                    age = mod.index_age()
+                    if age is None or age > _EPG_MAX_AGE:
+                        mod.refresh(verbose=False)
+                        with _EPG_LOCK:
+                            _EPG_TS = 0.0   # force the next request to recompute
+                except Exception:
+                    pass
+            time.sleep(3600)
     threading.Thread(target=worker, daemon=True).start()
 
 

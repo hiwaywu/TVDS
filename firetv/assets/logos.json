@@ -800,5 +800,121 @@
 "f": "logos/gusto-tv.png",
 "light": true,
 "c": "91,44,97"
+},
+"Guangdong TV America": {
+"f": "logos/guangdong-tv-america.png",
+"light": false,
+"c": "210,2,12"
+},
+"Guangzhou TV": {
+"f": "logos/guangzhou-tv.png",
+"light": false,
+"c": "233,76,109"
+},
+"PBS Nature": {
+"f": "logos/pbs-nature.png",
+"light": false
+},
+"Law & Crime": {
+"f": "logos/law-crime.png",
+"light": false,
+"c": "28,41,70"
+},
+"Jamie Oliver": {
+"f": "logos/jamie-oliver.png",
+"light": false
+},
+"Bon Appétit": {
+"f": "logos/bon-app-tit.png",
+"light": false,
+"c": "254,217,7"
+},
+"Deal or No Deal": {
+"f": "logos/deal-or-no-deal.png",
+"light": false,
+"c": "229,219,196"
+},
+"Price is Right": {
+"f": "logos/price-is-right.png",
+"light": false,
+"c": "206,32,39"
+},
+"FOX Sports": {
+"f": "logos/fox-sports.png",
+"light": true,
+"c": "0,51,130"
+},
+"MLB Channel": {
+"f": "logos/mlb-channel.png",
+"light": false,
+"c": "186,0,28"
+},
+"NASCAR Channel": {
+"f": "logos/nascar-channel.png",
+"light": true,
+"c": "153,136,39"
+},
+"SportsGrid": {
+"f": "logos/sportsgrid.png",
+"light": false,
+"c": "242,41,42"
+},
+"T2": {
+"f": "logos/t2.png",
+"light": false,
+"c": "255,164,0"
+},
+"FOX Weather": {
+"f": "logos/fox-weather.png",
+"light": false,
+"c": "27,111,181"
+},
+"Yahoo Finance": {
+"f": "logos/yahoo-finance.png",
+"light": true,
+"c": "97,0,214"
+},
+"BBC Earth": {
+"f": "logos/bbc-earth.png",
+"light": true
+},
+"BBC Travel": {
+"f": "logos/bbc-travel.png",
+"light": false,
+"c": "117,240,225"
+},
+"BritBox Mysteries": {
+"f": "logos/britbox-mysteries.png",
+"light": false,
+"c": "238,27,66"
+},
+"BBC Comedy": {
+"f": "logos/bbc-comedy.png",
+"light": false,
+"c": "22,119,148"
+},
+"BBC Drama Classics": {
+"f": "logos/bbc-drama-classics.png",
+"light": false
+},
+"Family Feud": {
+"f": "logos/family-feud.png",
+"light": false,
+"c": "18,45,111"
+},
+"Kitchen Nightmares": {
+"f": "logos/kitchen-nightmares.png",
+"light": false,
+"c": "240,0,0"
+},
+"Mayday: Air Disaster": {
+"f": "logos/mayday-air-disaster.png",
+"light": false,
+"c": "197,217,233"
+},
+"Pawn Stars": {
+"f": "logos/pawn-stars.png",
+"light": false,
+"c": "241,179,174"
 }
 }

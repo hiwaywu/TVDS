@@ -628,7 +628,8 @@ def guide(channels, idx=None, full=False, hidden=None, ahead=6 * 3600, cap=40):
             if pin:
                 hit = table.get(norm(pin))
                 if hit:
-                    pick, want = hit[0], cc
+                    exact = next((h for h in hit if h[1] == pin), None) or next((h for h in hit if h[1].lower() == pin.lower()), None)
+                    pick, want = (exact or hit[0]), cc
                     break
             best, best_extra = None, 99.0
             for needle in _needles(name):
