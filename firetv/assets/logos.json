@@ -609,5 +609,196 @@
 "f": "logos/msnbc.png",
 "light": true,
 "c": "8,67,252"
+},
+"Buzzr": {
+"f": "logos/buzzr.png",
+"light": false,
+"c": "255,77,2"
+},
+"Charge!": {
+"f": "logos/charge.png",
+"light": false,
+"c": "3,165,206"
+},
+"Bounce XL": {
+"f": "logos/bounce-xl.png",
+"light": false,
+"c": "166,113,59"
+},
+"ION Plus": {
+"f": "logos/ion-plus.png",
+"light": false,
+"c": "90,193,62"
+},
+"Dove Channel": {
+"f": "logos/dove-channel.png",
+"light": false,
+"c": "207,110,109"
+},
+"Tastemade": {
+"f": "logos/tastemade.png",
+"light": false
+},
+"FailArmy": {
+"f": "logos/failarmy.png",
+"light": false,
+"c": "184,236,32"
+},
+"Forensic Files": {
+"f": "logos/forensic-files.png",
+"light": false
+},
+"Hell's Kitchen": {
+"f": "logos/hell-s-kitchen.png",
+"light": true,
+"c": "205,9,9"
+},
+"MythBusters": {
+"f": "logos/mythbusters.png",
+"light": false,
+"c": "205,112,51"
+},
+"Star Trek": {
+"f": "logos/star-trek.png",
+"light": false,
+"c": "181,181,232"
+},
+"Baywatch": {
+"f": "logos/baywatch.png",
+"light": false,
+"c": "254,229,0"
+},
+"Antiques Roadshow UK": {
+"f": "logos/antiques-roadshow-uk.png",
+"light": false,
+"c": "207,168,71"
+},
+"FIFA+": {
+"f": "logos/fifa.png",
+"light": false,
+"c": "2,253,93"
+},
+"NFL Channel": {
+"f": "logos/nfl-channel.png",
+"light": false,
+"c": "235,144,147"
+},
+"PGA Tour": {
+"f": "logos/pga-tour.png",
+"light": false,
+"c": "0,55,110"
+},
+"beIN SPORTS XTRA": {
+"f": "logos/bein-sports-xtra.png",
+"light": false,
+"c": "91,43,142"
+},
+"Red Bull TV": {
+"f": "logos/red-bull-tv.png",
+"light": false,
+"c": "220,10,64"
+},
+"Outside TV": {
+"f": "logos/outside-tv.png",
+"light": false,
+"c": "250,211,0"
+},
+"Stadium": {
+"f": "logos/stadium.png",
+"light": true,
+"c": "30,26,78"
+},
+"NBC Sports NOW": {
+"f": "logos/nbc-sports-now.png",
+"light": false,
+"c": "253,210,18"
+},
+"TSN The Ocho": {
+"f": "logos/tsn-the-ocho.png",
+"light": false,
+"c": "235,7,7"
+},
+"World Poker Tour": {
+"f": "logos/world-poker-tour.png",
+"light": false,
+"c": "246,0,77"
+},
+"ABC News Live": {
+"f": "logos/abc-news-live.png",
+"light": true
+},
+"Scripps News": {
+"f": "logos/scripps-news.png",
+"light": true,
+"c": "0,51,164"
+},
+"LiveNOW from FOX": {
+"f": "logos/livenow-from-fox.png",
+"light": true,
+"c": "170,0,0"
+},
+"Reuters TV": {
+"f": "logos/reuters-tv.png",
+"light": false,
+"c": "255,132,0"
+},
+"Dateline 24/7": {
+"f": "logos/dateline-24-7.png",
+"light": false
+},
+"TODAY All Day": {
+"f": "logos/today-all-day.png",
+"light": false,
+"c": "238,98,59"
+},
+"ABC News (Australia)": {
+"f": "logos/abc-news-australia.png",
+"light": false,
+"c": "248,124,47"
+},
+"India Today": {
+"f": "logos/india-today.png",
+"light": true,
+"c": "208,30,36"
+},
+"TRT World": {
+"f": "logos/trt-world.png",
+"light": true,
+"c": "41,174,211"
+},
+"Global News National": {
+"f": "logos/global-news-national.png",
+"light": true,
+"c": "226,30,38"
+},
+"Global News Toronto": {
+"f": "logos/global-news-toronto.png",
+"light": true,
+"c": "226,30,38"
+},
+"Global News BC": {
+"f": "logos/global-news-bc.png",
+"light": true,
+"c": "227,30,37"
+},
+"Global News Calgary": {
+"f": "logos/global-news-calgary.png",
+"light": true,
+"c": "226,30,38"
+},
+"Global News Edmonton": {
+"f": "logos/global-news-edmonton.png",
+"light": true,
+"c": "226,30,38"
+},
+"Global News Montreal": {
+"f": "logos/global-news-montreal.png",
+"light": true,
+"c": "226,30,38"
+},
+"Gusto TV": {
+"f": "logos/gusto-tv.png",
+"light": true,
+"c": "91,44,97"
 }
 }

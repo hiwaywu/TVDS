@@ -175,7 +175,7 @@ INTERNATIONAL = {
 # a channel's group tells us which country file to prefer when a name exists in several
 GROUP_COUNTRY = {
     "Hong Kong": "HK", "US Cable": "US", "Sports": "US", "News": "US",
-    "New York": "US", "UK": "GB", "Canada": "CA",
+    "New York": "US", "UK": "GB", "Canada": "CA", "Entertainment": "US",
 }
 
 

@@ -6,7 +6,7 @@ import json, re, sys
 iptv, cat_path, out = sys.argv[1], sys.argv[2], sys.argv[3]
 chs = json.load(open(iptv + '/channels.json', encoding='utf-8'))
 logos = json.load(open(iptv + '/logos.json', encoding='utf-8'))
-CC = {'Hong Kong': 'HK', 'New York': 'US', 'US Cable': 'US', 'Sports': 'US', 'News': 'US', 'UK': 'UK', 'Canada': 'CA'}
+CC = {'Hong Kong': 'HK', 'New York': 'US', 'US Cable': 'US', 'Entertainment': 'US', 'Sports': 'US', 'News': 'US', 'UK': 'UK', 'Canada': 'CA'}
 def norm(s):
     s = s.lower().replace('&', 'and').replace('+', 'plus')
     s = re.sub(r'\(.*?\)', '', s)

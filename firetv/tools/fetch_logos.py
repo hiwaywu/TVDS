@@ -9,7 +9,9 @@ match = json.load(open(match_path, encoding='utf-8'))
 OVR = {'USA Network': 'USANetwork.us', 'The Weather Channel': 'TheWeatherChannel.us', 'Global': 'GlobalTelevisionNetwork.ca',
        'HOY Info 78': 'HOY78.hk', 'TVB Jade North America': 'Jade.hk', 'ESPN News': 'ESPNews.us',
        'Al Jazeera English': 'AlJazeera.qa', 'DW English': 'DW.de', 'France 24 English': 'France24.fr',
-       'ABC 7 WABC (New York)': 'ABC.us', 'CBS 2 New York': 'CBS.us', 'Fox 5 WNYW (New York)': 'Fox.us', 'MSNBC': 'MSNOW.us'}
+       'ABC 7 WABC (New York)': 'ABC.us', 'CBS 2 New York': 'CBS.us', 'Fox 5 WNYW (New York)': 'Fox.us', 'MSNBC': 'MSNOW.us',
+       'Global News National': 'GlobalNews.ca', 'Global News Toronto': 'GlobalNews.ca', 'Global News BC': 'GlobalNewsBC1.ca',
+       'Global News Calgary': 'GlobalNews.ca', 'Global News Edmonton': 'GlobalNews.ca', 'Global News Montreal': 'GlobalNews.ca', 'Gusto TV': 'GustoTV.ca'}
 def cands(cid):
     ls = [l for l in logos if l['channel'] == cid]
     ls.sort(key=lambda l: (l.get('feed') in (None, 'English'), l.get('in_use', False), 'wikimedia' in l['url'] or 'imgur' in l['url'],
