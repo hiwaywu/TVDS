@@ -1397,14 +1397,15 @@
           "play": "ok",
           "play_note": "h264 + aac 540p",
           "load_ms": 306,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "aligned",
           "guide_hidden": false,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.94)",
           "heard_lang": "English",
           "heard_prob": 0.94,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "status_note": "dropped 2026-11-28: below 720p (540p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "AMC",
@@ -1416,14 +1417,15 @@
           "play": "ok",
           "play_note": "h264 + aac 432p",
           "load_ms": 4181,
-          "status": "slow",
+          "status": "dead",
           "guide_conf": "aligned",
           "guide_hidden": false,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.99)",
           "heard_lang": "English",
           "heard_prob": 0.99,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "status_note": "dropped 2026-11-28: below 720p (432p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "Disney Junior",
@@ -1437,7 +1439,7 @@
           "play": "ok",
           "play_note": "h264 + aac 576p",
           "load_ms": 1210,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "stream-mismatch",
           "guide_hidden": true,
           "language": "en",
@@ -1445,7 +1447,8 @@
           "heard_lang": "English",
           "heard_prob": 0.88,
           "audio_check": "2026-11-22T00:23:27",
-          "guide_note": "relay carries a regional feed that matched neither the US East, US Pacific nor UK schedule (checked against live frames 2026-11-27)"
+          "guide_note": "relay carries a regional feed that matched neither the US East, US Pacific nor UK schedule (checked against live frames 2026-11-27)",
+          "status_note": "dropped 2026-11-28: below 720p (576p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "HBO Family",
@@ -2114,14 +2117,15 @@
           "play": "ok",
           "play_note": "h264 432p",
           "load_ms": 10706,
-          "status": "slow",
+          "status": "dead",
           "guide_conf": "aligned",
           "guide_hidden": false,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.99)",
           "heard_lang": "English",
           "heard_prob": 0.99,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "status_note": "dropped 2026-11-28: below 720p (432p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "ESPN News",
@@ -2361,7 +2365,7 @@
           "play": "ok",
           "play_note": "h264 + aac 684p",
           "load_ms": 905,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
           "guide_hidden": false,
           "language": "en",
@@ -2370,7 +2374,8 @@
           "heard_prob": 1.0,
           "audio_check": "2026-11-28T01:27:34",
           "source": "official free stream (Pluto TV, via jmp2.uk session redirect)",
-          "added": "2026-11-28"
+          "added": "2026-11-28",
+          "status_note": "dropped 2026-11-28: below 720p (684p) - catalogue rule is 720p or 1080p"
         }
       ]
     },
@@ -2623,14 +2628,15 @@
           "play": "ok",
           "play_note": "h264 + aac 576p",
           "load_ms": 2684,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "none",
           "guide_hidden": false,
           "language": "en",
           "language_evidence": "ASR heard English (p=0.98)",
           "heard_lang": "English",
           "heard_prob": 0.98,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "status_note": "dropped 2026-11-28: below 720p (576p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "ABC News Live",
@@ -3101,7 +3107,7 @@
           "play": "ok",
           "play_note": "h264 + mp3 480p",
           "load_ms": 1833,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "stream-mismatch",
           "guide_hidden": true,
           "language": "en",
@@ -3109,7 +3115,8 @@
           "heard_lang": "English",
           "heard_prob": 1.0,
           "audio_check": "2026-11-22T00:23:27",
-          "guide_note": "the stream is Calabasas community TV (cdn3.wowza.com/.../calabasas), not CTV (checked against live frames 2026-11-27)"
+          "guide_note": "the stream is Calabasas community TV (cdn3.wowza.com/.../calabasas), not CTV (checked against live frames 2026-11-27)",
+          "status_note": "dropped 2026-11-28: below 720p (480p); and the stream is Calabasas community TV, not CTV - catalogue rule is 720p or 1080p"
         },
         {
           "name": "CP24",
@@ -3123,14 +3130,15 @@
           "play": "ok",
           "play_note": "h264 + aac 432p",
           "load_ms": 4312,
-          "status": "slow",
+          "status": "dead",
           "guide_conf": "none",
           "guide_hidden": false,
           "language": "en",
           "language_evidence": "ASR heard English (p=1.00)",
           "heard_lang": "English",
           "heard_prob": 1.0,
-          "audio_check": "2026-11-22T00:23:27"
+          "audio_check": "2026-11-22T00:23:27",
+          "status_note": "dropped 2026-11-28: below 720p (432p) - catalogue rule is 720p or 1080p"
         },
         {
           "name": "CityNews Edmonton",
@@ -3145,7 +3153,7 @@
           "play": "ok",
           "play_note": "h264 + aac 540p",
           "load_ms": 98,
-          "status": "ok",
+          "status": "dead",
           "guide_conf": "stream-mismatch",
           "guide_hidden": true,
           "language": "en",
@@ -3153,7 +3161,8 @@
           "heard_lang": "English",
           "heard_prob": 0.99,
           "audio_check": "2026-11-22T00:23:27",
-          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)"
+          "guide_note": "stream is CityNews 24/7 (rolling local news); the listings are Citytv's broadcast schedule (checked against live frames 2026-11-27)",
+          "status_note": "dropped 2026-11-28: below 720p (540p); same feed as CityNews Calgary (Regional_Live_8), at a lower bitrate - catalogue rule is 720p or 1080p"
         },
         {
           "name": "Global News National",

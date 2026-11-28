@@ -2,7 +2,7 @@
 
 Live TV, sourced and verified by script, served locally, and shipped as an Android app.
 
-**120 channels, each one proved to be English or Cantonese by listening to it.** Every
+**111 channels, each one proved to be English or Cantonese by listening to it, all 720p or 1080p.** Every
 channel in the catalogue carries the transcript that earned it its slot: a 40-second
 sample is recorded and run through Whisper, and the language the model hears is written
 back as `language` + `language_evidence`. Anything that came back Spanish, Italian,
@@ -10,7 +10,7 @@ Polish, Czech, Slovak, Korean or Hindi was removed, not muted. See
 [HANDOFF_LANGUAGE.md](HANDOFF_LANGUAGE.md) for the full run and
 [SOP.md](SOP.md) for the pipeline.
 
-**2026-11-28: 41 channels added from free, official streams** (broadcasters' own free
+**2026-11-28: 40 channels added from free, official streams** (broadcasters' own free
 streams and free ad-supported channels such as Pluto TV; no relays, no token guessing).
 Each passed the same gates: H.264 at 720p or better with a real 2–6 Mbps measured from a
 downloaded segment, a 35–75 s sample that Whisper heard as English (the opening words are
@@ -20,16 +20,23 @@ stored in `language_evidence`), and a live frame showing the channel it claims t
 |---|---|
 | News | ABC News Live, Scripps News, LiveNOW from FOX, Reuters TV, Dateline 24/7, TODAY All Day, ABC News (Australia), India Today, TRT World; DW English and WION revived with official streams |
 | Canada | Global News National, Toronto, BC, Calgary, Edmonton, Montreal |
-| Sports | FIFA+, NFL Channel, PGA Tour, beIN SPORTS XTRA, Red Bull TV, Outside TV, Stadium, NBC Sports NOW, TSN The Ocho, World Poker Tour |
+| Sports | FIFA+, NFL Channel, PGA Tour, beIN SPORTS XTRA, Red Bull TV, Outside TV, Stadium, NBC Sports NOW, TSN The Ocho |
 | Entertainment (new) | Buzzr, Charge!, Bounce XL, ION Plus, Dove Channel, Tastemade, Gusto TV, FailArmy, Forensic Files, Hell's Kitchen, MythBusters, Star Trek, Baywatch, Antiques Roadshow UK |
 
 Turned away: NHK World and Arirang (Whisper heard Japanese / Korean on the feeds available),
 Pet Club TV (Mandarin, not Cantonese), The Pet Collective (no speech to prove a language),
-Top Gear and Unsolved Mysteries (0.7 Mbps), and a "FOX Weather" stream that was really KTVU
+Top Gear and Unsolved Mysteries (0.7 Mbps), World Poker Tour (684p), and a "FOX Weather" stream that was really KTVU
 San Francisco. **No Cantonese channel could be added**: RTHK TV 34/35, HOY, TDM (Macau) and
 the other Hong Kong services only stream to Hong Kong / Macau addresses. Pluto TV channels are
 reached through the `jmp2.uk` session redirect and follow Pluto's regional line-up, so they
 may not all play outside the US.
+
+**Quality rule: 720p or 1080p only.** Channels whose best stream is below 720p were taken out
+of the shipping list (`status: dead`, the reason in `status_note`): FX (540p), AMC (432p),
+Disney Junior (576p), NFL Network (432p), Sky News (576p), CTV (480p, and not CTV at all),
+CP24 (432p) and CityNews Edmonton (540p; the same Alberta feed as CityNews Calgary, which
+stays at 720p). No free official stream at 720p+ exists for them; they come back when one is
+found. TRT World streams at 1440p and is kept.
 
 Every channel also carries a measured **tier**, so the grid can be read at a glance:
 
@@ -214,7 +221,7 @@ could not be checked from the test machine because their relays refused it (the
 `4.30.180.36:8420` group, the Hong Kong `jdshipin` relays and the sports relay); re-run
 `python guide_check.py` on the PC to look at those.
 
-Coverage of the 120 shipping channels: **98** (the 7 above and ION Plus are hidden on purpose; Global News, Reuters, India Today, ABC News (Australia), WION and TSN The Ocho publish no matching schedule). No English listing
+Coverage of the 111 shipping channels: **92** (CityNews Toronto / Calgary / Vancouver, ABC 7 and ION Plus are hidden on purpose; Global News, Reuters, India Today, ABC News (Australia), WION and TSN The Ocho publish no matching schedule). No English listing
 exists for HOY TV 77, HOY Info 78 (their own guide is Chinese only) and Sky News Weather.
 ViuTV's listing is English except for a few local shows.
 
