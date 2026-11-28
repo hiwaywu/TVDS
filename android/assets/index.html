@@ -1449,7 +1449,9 @@ function openPlayer(){
   document.body.classList.add('player-open');
   document.body.classList.remove('has-mini');
   if (phoneLandscape()) setFs(true, true);
-  showCtl();
+  // a clean picture: the controls appear only when the video is tapped
+  clearTimeout(ctlTimer);
+  PL.classList.remove('ctl');
   syncNativeSoon();
 }
 function minimize(){
@@ -1490,7 +1492,8 @@ function setFs(on, byRotation){
     S.lockedPortrait = !on;
   }
   if (!on){ closeDrawer(); unlock(true); resetBright(); }
-  if (PL.classList.contains('open')) showCtl();
+  // the fullscreen button keeps the controls up; turning the phone does not bring them up
+  if (PL.classList.contains('open') && !byRotation) showCtl();
   syncNativeSoon();
 }
 matchMedia('(orientation: landscape)').addEventListener('change', () => {
@@ -1758,6 +1761,7 @@ function stopStream(){
   nat('setPlaying', false);
   if (S.nv){ nat('nvStop'); S.nv = false; S.nvPaused = false; nvClass(); }
   if (S.hls){ try { S.hls.destroy(); } catch (e){} S.hls = null; }
+  if (!V.paused) S.silentPause = true;           // our own pause while switching: not the user's
   try { V.pause(); } catch (e){}
   V.removeAttribute('src');
   try { V.load(); } catch (e){}
@@ -1959,8 +1963,12 @@ V.addEventListener('playing', () => {
   nat('setPlaying', true);
 });
 V.addEventListener('waiting', () => { if (!V.paused) setState('buf', true); });
-V.addEventListener('pause', () => { paintPP(); nat('setPlaying', false); if (S.cur && !S.mini) showCtl(); });
-V.addEventListener('play', paintPP);
+V.addEventListener('pause', () => {
+  paintPP(); nat('setPlaying', false);
+  if (S.silentPause){ S.silentPause = false; return; }
+  if (S.cur && !S.mini) showCtl();
+});
+V.addEventListener('play', () => { S.silentPause = false; paintPP(); });
 V.addEventListener('loadedmetadata', paintTech);
 V.addEventListener('error', () => { if (S.cur && !S.hls && V.getAttribute('src')) scheduleRetry(S.cur, 'playback error'); });
 
@@ -2192,8 +2200,8 @@ document.addEventListener('click', e => {
     case 'expand': if (!t.closest('button')) expand(); break;
     case 'close': closePlayer(); break;
     case 'toggle': togglePlay(); showCtl(); break;
-    case 'prev': zapBy(-1); break;
-    case 'next': zapBy(1); break;
+    case 'prev': zapBy(-1); showCtl(); break;      // pressed on the controls: keep them up
+    case 'next': zapBy(1); showCtl(); break;
     case 'retry': if (S.cur) startPlay(S.cur); break;
     case 'golive': goLive(); showCtl(); break;
     case 'fs': setFs(!S.fs); break;
@@ -2388,7 +2396,7 @@ window.tvKey = function(k){
     else if (k === 'down') zapBy(1);
     else if (k === 'ok') togglePlay();
     else if (k === 'menu') playerSheet();
-    showCtl();
+    if (k !== 'up' && k !== 'down') showCtl();     // zapping keeps a clean picture
     return true;
   }
   return false;

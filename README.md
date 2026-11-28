@@ -242,7 +242,7 @@ VLC is optional.
 
 ## Android phone & tablet app
 
-`release\tvapp.apk` — package `com.tvapp.player`, version 2.4, Android 6.0+, 7.7 MB (channel logos
+`release\tvapp.apk` — package `com.tvapp.player`, version 2.5, Android 6.0+, 7.7 MB (channel logos
 and the HEVC / Dolby player included).
 Copy it to the phone and tap it (allow *Install unknown apps*), or:
 
@@ -272,7 +272,8 @@ Portrait puts the show on air, its progress and action chips (favourite, pop out
 subtitles, sleep timer, VLC) under the picture, with three tabs: **Channels** (the list you came
 from), **Schedule** (the rest of the day on this channel) and **Info** (resolution, bitrate,
 codec, delay behind live, buffer, source). Fullscreen shows the channel at the top and the show,
-its times and a progress bar, and what's next at the bottom.
+its times and a progress bar, and what's next at the bottom. Picking or switching a channel
+shows only the picture: the controls appear when you tap it (or pause, or a stream fails).
 
 | Gesture on the picture | Does |
 |---|---|
